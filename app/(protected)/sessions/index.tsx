@@ -51,8 +51,12 @@ export default function SessionHistoryScreen() {
   );
 
   const handleSyncAll = async () => {
-    const res = await syncMutation.mutateAsync();
-    setSyncMessage(res.message);
+    try {
+      const res = await syncMutation.mutateAsync();
+      setSyncMessage(res.message);
+    } catch (error) {
+      setSyncMessage(error instanceof Error ? error.message : 'Unable to sync local records.');
+    }
   };
 
   return (

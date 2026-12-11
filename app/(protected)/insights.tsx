@@ -26,7 +26,12 @@ import {
   formatEthanolGrams,
   roundDecimalForPresentation,
 } from '@/domain/calculations';
-import { parseLocalDateKey } from '@/domain/insights';
+import {
+  addDaysToDateKey,
+  DEFAULT_INSIGHTS_TIMEZONE,
+  formatDateKeyInTimeZone,
+  parseLocalDateKey,
+} from '@/domain/insights';
 import type { InsightsPeriodPreset, PeriodComparisonMetric } from '@/domain/models/insights';
 import { useSyncConsumptionQueue } from '@/hooks/useConsumption';
 import { useDashboardAndInsights } from '@/hooks/useInsights';
@@ -76,11 +81,18 @@ export default function PersonalInsightsScreen() {
   const user = useAppSessionStore((state) => state.user);
 
   const [preset, setPreset] = useState<InsightsPeriodPreset>('7d');
-  const [customStartInput, setCustomStartInput] = useState('2026-12-01');
-  const [customEndInput, setCustomEndInput] = useState('2026-12-11');
-  const [appliedCustom, setAppliedCustom] = useState<{ start: string; end: string }>({
-    start: '2026-12-01',
-    end: '2026-12-11',
+  const [customStartInput, setCustomStartInput] = useState(() =>
+    addDaysToDateKey(formatDateKeyInTimeZone(new Date(), DEFAULT_INSIGHTS_TIMEZONE), -6),
+  );
+  const [customEndInput, setCustomEndInput] = useState(() =>
+    formatDateKeyInTimeZone(new Date(), DEFAULT_INSIGHTS_TIMEZONE),
+  );
+  const [appliedCustom, setAppliedCustom] = useState<{ start: string; end: string }>(() => {
+    const today = formatDateKeyInTimeZone(new Date(), DEFAULT_INSIGHTS_TIMEZONE);
+    return {
+      start: addDaysToDateKey(today, -6),
+      end: today,
+    };
   });
   const [customError, setCustomError] = useState<string | null>(null);
   const [chartMetric, setChartMetric] = useState<ChartMetricKey>('ethanol');
@@ -171,6 +183,7 @@ export default function PersonalInsightsScreen() {
                 key={opt.key}
                 onPress={() => setPreset(opt.key)}
                 accessibilityRole="button"
+                accessibilityLabel={`Show ${opt.label} insights`}
                 accessibilityState={{ selected: active }}
                 testID={`insights-preset-${opt.key}`}
                 style={[
@@ -297,6 +310,7 @@ export default function PersonalInsightsScreen() {
                           key={m.key}
                           onPress={() => setChartMetric(m.key)}
                           accessibilityRole="button"
+                          accessibilityLabel={`Display ${m.label} chart`}
                           accessibilityState={{ selected: active }}
                           style={[
                             styles.pill,
@@ -485,9 +499,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pill: {
-    minHeight: TOUCH_TARGET_MIN_SIZE - 8,
+    minHeight: TOUCH_TARGET_MIN_SIZE,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderWidth: 1,
     justifyContent: 'center',
   },

@@ -78,17 +78,17 @@ const ROADMAP_PHASES: readonly PhaseRow[] = [
     phase: 'Phase 5',
     title: 'Dashboard & Insights',
     status: 'verified',
-    statusLabel: 'Complete (ready for review)',
+    statusLabel: 'Complete (26a0dac)',
     summary:
       'Personalized Home dashboard, 7d/30d/90d/custom Insights, weekday/preference trends, period comparisons, sync status, and bottom navigation.',
   },
   {
     phase: 'Phase 6',
-    title: 'Offline Sync & Notifications',
-    status: 'missing',
-    statusLabel: 'Planned',
+    title: 'Brand Integration, Polish & Device Readiness',
+    status: 'verified',
+    statusLabel: 'Complete (ready for review)',
     summary:
-      'Offline drafts, pending sync queue, explicit edit conflict resolution, notification preferences.',
+      'Asset integration guide, WCAG destructive contrast, reduce-motion mascot, safe back navigation, 44dp touch targets, iOS/Android readiness.',
   },
   {
     phase: 'Phase 7–8',
@@ -127,8 +127,8 @@ export default function ProjectProgressHubScreen() {
                 Stay aware. Stay ahead.
               </MikoText>
               <View style={styles.metricsRow}>
-                <StatusBadge status="verified" label="Phases 0–5 Done" />
-                <StatusBadge status="verified" label="6 Test Suites (53/53)" />
+                <StatusBadge status="verified" label="Phases 0–6 Done" />
+                <StatusBadge status="verified" label="7 Test Suites (60/60)" />
                 <StatusBadge
                   status={supabaseConfigured ? 'verified' : 'missing'}
                   label={supabaseConfigured ? 'Supabase Linked' : 'Supabase .env Pending'}

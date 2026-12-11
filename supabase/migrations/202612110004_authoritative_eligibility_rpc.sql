@@ -72,6 +72,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+#variable_conflict use_column
 DECLARE
   v_user_id uuid := auth.uid();
   v_country text := upper(trim(coalesce(p_country_code, '')));
@@ -99,18 +100,18 @@ BEGIN
 
   -- Prefer the latest approved policy; fall back to the latest policy version so unapproved
   -- policies fail closed rather than allowing self-approval.
-  SELECT *
+  SELECT jpv.*
   INTO v_policy
-  FROM public.jurisdiction_policy_versions
-  WHERE legal_review_status = 'approved'
-  ORDER BY approved_at DESC NULLS LAST, created_at DESC
+  FROM public.jurisdiction_policy_versions AS jpv
+  WHERE jpv.legal_review_status = 'approved'
+  ORDER BY jpv.approved_at DESC NULLS LAST, jpv.created_at DESC
   LIMIT 1;
 
   IF NOT FOUND THEN
-    SELECT *
+    SELECT jpv.*
     INTO v_policy
-    FROM public.jurisdiction_policy_versions
-    ORDER BY created_at DESC
+    FROM public.jurisdiction_policy_versions AS jpv
+    ORDER BY jpv.created_at DESC
     LIMIT 1;
   END IF;
 

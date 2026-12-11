@@ -25,6 +25,7 @@ import {
   useSyncConsumptionQueue,
 } from '@/hooks/useConsumption';
 import { useAppSessionStore } from '@/state/useAppSessionStore';
+import { navigateBackSafely } from '@/navigation/safeBack';
 import { useMikoTheme } from '@/theme';
 
 function formatDisplayTimestamp(iso: string): string {
@@ -57,7 +58,10 @@ export default function SessionOverviewScreen() {
   if (detailQuery.isLoading) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Session Overview" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Session Overview"
+          onBack={() => navigateBackSafely(router, '/(protected)/sessions')}
+        />
         <LoadingState message="Loading session..." />
       </ScreenContainer>
     );
@@ -66,7 +70,10 @@ export default function SessionOverviewScreen() {
   if (detailQuery.isError) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Session Overview" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Session Overview"
+          onBack={() => navigateBackSafely(router, '/(protected)/sessions')}
+        />
         <ErrorState
           title="Could not load session"
           message={detailQuery.error.message}
@@ -80,7 +87,10 @@ export default function SessionOverviewScreen() {
   if (!data) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Session Overview" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Session Overview"
+          onBack={() => navigateBackSafely(router, '/(protected)/sessions')}
+        />
         <EmptyState
           title="Session not found"
           description="Start a new session or open one from Session History."
@@ -95,8 +105,23 @@ export default function SessionOverviewScreen() {
   const hasUnsynced = session.syncStatus !== 'synced' || totals.hasUnsyncedEntries;
 
   const handleSyncRetry = async () => {
-    const res = await syncMutation.mutateAsync();
-    setSyncNotice(res.message);
+    try {
+      const res = await syncMutation.mutateAsync();
+      setSyncNotice(res.message);
+    } catch (error) {
+      setSyncNotice(error instanceof Error ? error.message : 'Unable to sync local drafts.');
+    }
+  };
+
+  const handleCompleteSession = async () => {
+    try {
+      await completeMutation.mutateAsync();
+      setSyncNotice('Session marked complete.');
+    } catch (error) {
+      setSyncNotice(
+        error instanceof Error ? error.message : 'Could not update session status right now.',
+      );
+    }
   };
 
   return (
@@ -203,7 +228,7 @@ export default function SessionOverviewScreen() {
       {session.status === 'active' ? (
         <SecondaryButton
           label="Mark session complete"
-          onPress={() => void completeMutation.mutateAsync()}
+          onPress={() => void handleCompleteSession()}
           loading={completeMutation.isPending}
           fullWidth
           testID="complete-session-button"

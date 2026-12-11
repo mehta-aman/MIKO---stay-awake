@@ -31,6 +31,7 @@ import type { BeverageSummary } from '@/domain/models/catalogue';
 import { useBeverageSearch } from '@/hooks/useBeverageCatalogue';
 import { useAddCustomEntry, useAddEntryFromCatalogue } from '@/hooks/useConsumption';
 import { useAppSessionStore } from '@/state/useAppSessionStore';
+import { navigateBackSafely } from '@/navigation/safeBack';
 import { TOUCH_TARGET_MIN_SIZE, useMikoTheme } from '@/theme';
 
 const QUICK_VOLUMES_ML = [30, 60, 150, 330, 500] as const;
@@ -167,7 +168,12 @@ export default function AddBeverageToSessionScreen() {
       <ScreenHeader
         title="Add Beverage"
         subtitle="Record volume, ABV snapshot, and time"
-        onBack={() => router.back()}
+        onBack={() =>
+          navigateBackSafely(
+            router,
+            sessionId ? `/(protected)/sessions/${sessionId}` : '/(protected)/sessions',
+          )
+        }
       />
 
       <View style={styles.modeRow}>
@@ -326,24 +332,32 @@ export default function AddBeverageToSessionScreen() {
             />
 
             <View style={styles.presetsRow}>
-              {QUICK_VOLUMES_ML.map((preset) => (
-                <Pressable
-                  key={preset}
-                  onPress={() => setVolumeText(String(preset))}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Set ${preset} ml`}
-                  style={[
-                    styles.presetChip,
-                    {
-                      borderRadius: theme.radii.pill,
-                      backgroundColor: theme.colors.surfaceSubtle,
-                      borderColor: theme.colors.borderSubtle,
-                    },
-                  ]}
-                >
-                  <MikoCaption tone="primary">{preset} ml</MikoCaption>
-                </Pressable>
-              ))}
+              {QUICK_VOLUMES_ML.map((preset) => {
+                const isSelected = volumeText.trim() === String(preset);
+                return (
+                  <Pressable
+                    key={preset}
+                    onPress={() => setVolumeText(String(preset))}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Set ${preset} ml`}
+                    accessibilityState={{ selected: isSelected }}
+                    style={[
+                      styles.presetChip,
+                      {
+                        borderRadius: theme.radii.pill,
+                        backgroundColor: isSelected
+                          ? theme.colors.accentMuted
+                          : theme.colors.surfaceSubtle,
+                        borderColor: isSelected
+                          ? theme.colors.accentPrimary
+                          : theme.colors.borderSubtle,
+                      },
+                    ]}
+                  >
+                    <MikoCaption tone="primary">{preset} ml</MikoCaption>
+                  </Pressable>
+                );
+              })}
             </View>
 
             <MikoTextInput
@@ -408,7 +422,15 @@ export default function AddBeverageToSessionScreen() {
           size="lg"
           testID="save-entry-button"
         />
-        <TertiaryButton label="Cancel" onPress={() => router.back()} />
+        <TertiaryButton
+          label="Cancel"
+          onPress={() =>
+            navigateBackSafely(
+              router,
+              sessionId ? `/(protected)/sessions/${sessionId}` : '/(protected)/sessions',
+            )
+          }
+        />
       </View>
     </ScreenContainer>
   );
@@ -441,9 +463,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   presetChip: {
-    minHeight: TOUCH_TARGET_MIN_SIZE - 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minHeight: TOUCH_TARGET_MIN_SIZE,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderWidth: 1,
     justifyContent: 'center',
   },

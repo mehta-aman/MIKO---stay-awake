@@ -17,6 +17,7 @@ import {
 } from '@/components';
 import { useStartSession } from '@/hooks/useConsumption';
 import { useAppSessionStore } from '@/state/useAppSessionStore';
+import { navigateBackSafely } from '@/navigation/safeBack';
 
 /**
  * Start Session screen explaining drinking occasions in a warm, non-judgmental tone.
@@ -51,7 +52,7 @@ export default function StartSessionScreen() {
       <ScreenHeader
         title="Start Session"
         subtitle="Group drinks from one occasion"
-        onBack={() => router.back()}
+        onBack={() => navigateBackSafely(router, '/(protected)/sessions')}
       />
 
       <MikoCard tone="elevated" elevation="card">
@@ -97,7 +98,11 @@ export default function StartSessionScreen() {
             testID="start-session-submit-button"
           />
 
-          <SecondaryButton label="Cancel" onPress={() => router.back()} fullWidth />
+          <SecondaryButton
+            label="Cancel"
+            onPress={() => navigateBackSafely(router, '/(protected)/sessions')}
+            fullWidth
+          />
         </View>
       </MikoCard>
     </ScreenContainer>

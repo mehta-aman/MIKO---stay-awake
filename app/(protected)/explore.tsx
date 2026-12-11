@@ -30,6 +30,7 @@ import {
   useCatalogCategories,
 } from '@/hooks/useBeverageCatalogue';
 import { resolveCatalogProvider } from '@/services/catalogProvider';
+import { navigateBackSafely } from '@/navigation/safeBack';
 import { TOUCH_TARGET_MIN_SIZE, useMikoTheme } from '@/theme';
 
 function mapVerificationBadge(status: BeverageVerificationStatus) {
@@ -94,7 +95,7 @@ export default function ExploreCatalogueScreen() {
         <ScreenHeader
           title="Explore Beverages"
           subtitle="Verified product details & source provenance"
-          onBack={() => router.back()}
+          onBack={() => navigateBackSafely(router, '/(protected)/home')}
         />
 
         {!providerInfo.isProductionData ? (
@@ -260,11 +261,12 @@ function CategoryChip({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={`${label} category filter`}
       accessibilityState={{ selected: active }}
       style={({ pressed }) => [
         styles.chip,
         {
-          minHeight: TOUCH_TARGET_MIN_SIZE - 4,
+          minHeight: TOUCH_TARGET_MIN_SIZE,
           borderRadius: theme.radii.pill,
           borderColor: active ? theme.colors.accentPrimary : theme.colors.borderSubtle,
           backgroundColor: active ? theme.colors.accentPrimary : theme.colors.surface,

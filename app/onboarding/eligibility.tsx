@@ -105,7 +105,7 @@ export default function OnboardingEligibilityScreen() {
       if (!serverRes.ok) {
         evaluation = {
           isEligible: false,
-          status: 'policy_pending_legal_review',
+          status: 'invalid_input',
           policyVersion: DEFAULT_JURISDICTION_POLICY_REGISTRY.policyVersion,
           legalReviewStatus: DEFAULT_JURISDICTION_POLICY_REGISTRY.legalReviewStatus,
           minimumLegalAgeYears: null,

@@ -35,3 +35,16 @@ Until individual files are supplied, `MikoMascot` displays a documented placehol
 
 - **Headings:** `@expo-google-fonts/fredoka` (`Fredoka_400Regular`, `Fredoka_500Medium`, `Fredoka_600SemiBold`, `Fredoka_700Bold`).
 - **Body:** `@expo-google-fonts/nunito-sans` (`NunitoSans_400Regular`, `NunitoSans_500Medium`, `NunitoSans_600SemiBold`, `NunitoSans_700Bold`).
+
+## Step-by-Step Asset Integration Guide (Phase 6)
+
+1. **Inspection Rule:** Never place a full composite white-background reference sheet directly into `assets/brand/` as a runtime sprite. Split and export each mark individually.
+2. **Transparency & Safe Zones:**
+   - All `miko-wordmark-*`, `miko-logo-lockup`, and `miko-mascot-*` artwork **must** preserve genuine alpha transparency (`requiredBackground: 'transparent'`).
+   - `miko-app-icon.png` (`assets/icon.png`) for iOS must be an **opaque** `1024x1024px` PNG on Warm Ivory (`#F5F0E6`).
+   - `miko-adaptive-foreground.png` (`assets/android-icon-foreground.png`) must center artwork inside the inner `66%` (`676x676px`) Android adaptive safe zone with transparent padding.
+3. **Wire Mascot & Wordmark Artwork Without Touching Screens:**
+   - Save each individual expression PNG in `assets/brand/` using the exact filename above (`900x900px` `@3x`, optionally alongside `@2x` `600x600px` and `@1x` `300x300px`).
+   - Open `src/theme/assets.ts` and replace `source: null` on each slot in `MASCOT_EXPRESSION_ASSETS` and `WORDMARK_ASSETS` with static `require('../../assets/brand/<filename>')` imports, and flip `BRAND_ASSET_SLOTS[*].status` to `'loaded'`.
+4. **Update Platform Bundle Icons (`app.json`):**
+   - Replace placeholder files at `assets/icon.png`, `assets/splash-icon.png`, `assets/android-icon-foreground.png`, `assets/android-icon-background.png`, `assets/android-icon-monochrome.png`, and `assets/favicon.png` once final approved exports are generated, preserving `#F5F0E6` splash/adaptive backgrounds.

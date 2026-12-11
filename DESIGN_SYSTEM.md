@@ -1,6 +1,6 @@
 # MIKO — Design System Specification
 
-> **Status:** Phase 1 complete (`src/theme/` and `src/components/`). Pending approved individual transparent brand artwork files for `assets/brand/`.
+> **Status:** Phase 6 polished (`src/theme/`, `src/components/`, navigation, accessibility, platform readiness). Pending approved individual transparent brand artwork files for `assets/brand/`.
 
 ## 1. Approved Brand Palette & Semantic Themes
 
@@ -37,36 +37,36 @@
 
 ## 4. Reusable Component Inventory (`src/components/`)
 
-| Category   | Component            | Key Props                                                                                            |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
-| Typography | `MikoText`           | `variant`, `tone`, `align`, `allowFontScaling`                                                       |
-| Typography | `MikoHeading`        | `level` (`display` \| `h1` \| `h2` \| `h3`), `tone`, `align`                                         |
-| Typography | `MikoCaption`        | `tone`, `align`                                                                                      |
-| Typography | `MikoLabel`          | `required`, `tone`                                                                                   |
-| Buttons    | `PrimaryButton`      | `label`, `onPress`, `disabled`, `loading`, `fullWidth`, `size`, `leftAccessory`                      |
-| Buttons    | `SecondaryButton`    | Same as `PrimaryButton` (`MikoButtonProps`)                                                          |
-| Buttons    | `TertiaryButton`     | Same as `PrimaryButton` (`MikoButtonProps`)                                                          |
-| Buttons    | `IconButton`         | `icon`, `onPress`, `accessibilityLabel`, `variant`, `size`, `disabled`                               |
-| Containers | `MikoCard`           | `tone` (`default` \| `elevated` \| `subtle` \| `accent`), `elevation`, `padded`                      |
-| Containers | `MikoSection`        | `title`, `subtitle`, `rightSlot`                                                                     |
-| Containers | `ScreenContainer`    | `scroll`, `keyboardAware`, `edges`, `padded`                                                         |
-| Containers | `ScreenHeader`       | `title`, `subtitle`, `onBack`, `rightAction`                                                         |
-| Inputs     | `MikoTextInput`      | `label`, `required`, `helperText`, `errorText`, `leftAccessory`, `rightAccessory`                    |
-| Inputs     | `SearchInput`        | `value`, `onChangeText`, `onClear`, `placeholder`                                                    |
-| Inputs     | `QuantityInput`      | `label`, `value`, `onChangeText`, `unit`, `step`, `min`, `max`                                       |
-| Inputs     | `SelectField`        | `label`, `value`, `options`, `onSelect`, `placeholder`, `errorText`                                  |
-| Feedback   | `StatusBadge`        | `status` (`verified` \| `estimated` \| `missing` \| `attention`), `label`                            |
-| Feedback   | `EmptyState`         | `title`, `description`, `mascotExpression`, `showMascot`, `actionLabel`, `onAction`                  |
-| Feedback   | `LoadingState`       | `message`, `size`                                                                                    |
-| Feedback   | `ErrorState`         | `title`, `message`, `retryLabel`, `onRetry`, `showMascot`                                            |
-| Feedback   | `ConfirmationDialog` | `visible`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onConfirm`, `onCancel` |
-| Navigation | `MikoTabBar`         | `items`, `activeKey`, `onSelect`, `includeSafeAreaBottom`                                            |
-| Navigation | `MikoTabItem`        | `label`, `icon`, `activeIcon`, `active`, `onPress`, `isProminent`                                    |
-| Brand      | `MikoWordmark`       | `size` (`sm` \| `md` \| `lg`), `accessibilityLabel`                                                  |
-| Brand      | `MikoMascot`         | `expression` (9 expressions), `size`, `accessibilityLabel`, `animated`                               |
+| Category   | Component            | Key Props                                                                                                            |
+| ---------- | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Typography | `MikoText`           | `variant`, `tone`, `align`, `allowFontScaling`                                                                       |
+| Typography | `MikoHeading`        | `level` (`display` \| `h1` \| `h2` \| `h3`), `tone`, `align`                                                         |
+| Typography | `MikoCaption`        | `tone`, `align`                                                                                                      |
+| Typography | `MikoLabel`          | `required`, `tone`                                                                                                   |
+| Buttons    | `PrimaryButton`      | `label`, `onPress`, `tone` (`default` \| `destructive`), `disabled`, `loading`, `fullWidth`, `size`, `leftAccessory` |
+| Buttons    | `SecondaryButton`    | Same as `PrimaryButton` (`MikoButtonProps`)                                                                          |
+| Buttons    | `TertiaryButton`     | Same as `PrimaryButton` (`MikoButtonProps`)                                                                          |
+| Buttons    | `IconButton`         | `icon`, `onPress`, `accessibilityLabel`, `variant`, `size`, `disabled`                                               |
+| Containers | `MikoCard`           | `tone` (`default` \| `elevated` \| `subtle` \| `accent`), `elevation`, `padded`                                      |
+| Containers | `MikoSection`        | `title`, `subtitle`, `rightSlot`                                                                                     |
+| Containers | `ScreenContainer`    | `scroll`, `keyboardAware`, `edges`, `padded`                                                                         |
+| Containers | `ScreenHeader`       | `title`, `subtitle`, `onBack`, `rightAction`                                                                         |
+| Inputs     | `MikoTextInput`      | `label`, `required`, `helperText`, `errorText`, `leftAccessory`, `rightAccessory`                                    |
+| Inputs     | `SearchInput`        | `value`, `onChangeText`, `onClear`, `placeholder`                                                                    |
+| Inputs     | `QuantityInput`      | `label`, `value`, `onChangeText`, `unit`, `step`, `min`, `max`                                                       |
+| Inputs     | `SelectField`        | `label`, `value`, `options`, `onSelect`, `placeholder`, `errorText`                                                  |
+| Feedback   | `StatusBadge`        | `status` (`verified` \| `estimated` \| `missing` \| `attention`), `label`                                            |
+| Feedback   | `EmptyState`         | `title`, `description`, `mascotExpression`, `showMascot`, `actionLabel`, `onAction`                                  |
+| Feedback   | `LoadingState`       | `message`, `size`                                                                                                    |
+| Feedback   | `ErrorState`         | `title`, `message`, `retryLabel`, `onRetry`, `showMascot`                                                            |
+| Feedback   | `ConfirmationDialog` | `visible`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `loading`, `onConfirm`, `onCancel`      |
+| Navigation | `MikoTabBar`         | `items`, `activeKey`, `onSelect`, `includeSafeAreaBottom`                                                            |
+| Navigation | `MikoTabItem`        | `label`, `icon`, `activeIcon`, `active`, `onPress`, `isProminent`                                                    |
+| Brand      | `MikoWordmark`       | `size` (`sm` \| `md` \| `lg`), `accessibilityLabel`                                                                  |
+| Brand      | `MikoMascot`         | `expression` (9 expressions), `size`, `accessibilityLabel`, `animated`                                               |
 
 ## 5. Mascot & Accessibility Conventions
 
 - **Mascot Expressions:** `friendly`, `curious`, `thinking`, `observant`, `happy`, `surprised`, `sleepy`, `concerned`, `celebrating` mapped in `src/theme/assets.ts` (`MASCOT_EXPRESSION_ASSETS`).
-- **Asset Integrity:** Individual transparent artwork files are documented in [assets/brand/ASSET_SPECIFICATIONS.md](./assets/brand/ASSET_SPECIFICATIONS.md). Never draw a synthetic character or use a composite reference sheet as a single asset.
-- **Accessibility:** All interactive buttons, steppers, tabs, and triggers enforce `TOUCH_TARGET_MIN_SIZE = 44`, provide `accessibilityRole` / `accessibilityLabel` / `accessibilityState`, support font scaling, and preserve WCAG AA contrast across light and dark modes (e.g., Espresso `#29251F` text on Terracotta `#BD8058` yields `4.64:1`).
+- **Asset Integrity:** Individual transparent artwork files and step-by-step wiring instructions are documented in [assets/brand/ASSET_SPECIFICATIONS.md](./assets/brand/ASSET_SPECIFICATIONS.md). Never draw a synthetic character or use a composite reference sheet as a single asset.
+- **Accessibility:** All interactive buttons, chips, pills, steppers, tabs, and triggers enforce `TOUCH_TARGET_MIN_SIZE = 44`, provide `accessibilityRole` / `accessibilityLabel` / `accessibilityState`, honor OS reduced-motion preferences (`AccessibilityInfo.isReduceMotionEnabled`) in `MikoMascot`, support font scaling, and preserve WCAG AA contrast across light and dark modes (including destructive `ConfirmationDialog` CTAs: `#FFFFFF` on `#9F3E30` light / `#29251F` on `#E69A8E` dark).

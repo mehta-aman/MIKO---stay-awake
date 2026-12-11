@@ -60,8 +60,12 @@ export default function HomeDashboardScreen() {
   const [confirmSignOutVisible, setConfirmSignOutVisible] = useState(false);
 
   const handleRetrySync = async () => {
-    const res = await syncMutation.mutateAsync();
-    setSyncFeedback(res.message);
+    try {
+      const res = await syncMutation.mutateAsync();
+      setSyncFeedback(res.message);
+    } catch (error) {
+      setSyncFeedback(error instanceof Error ? error.message : 'Unable to sync local records.');
+    }
   };
 
   const handleConfirmSignOut = async () => {

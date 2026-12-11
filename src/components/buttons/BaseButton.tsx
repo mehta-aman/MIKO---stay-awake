@@ -2,10 +2,11 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from '
 import type { ReactNode } from 'react';
 
 import { MikoText } from '../typography/MikoText';
-import { TOUCH_TARGET_MIN_SIZE, useMikoTheme, type MikoTheme } from '@/theme';
+import { mikoPalette, TOUCH_TARGET_MIN_SIZE, useMikoTheme, type MikoTheme } from '@/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
 export type ButtonSize = 'md' | 'lg';
+export type ButtonTone = 'default' | 'destructive';
 
 export interface MikoButtonProps {
   label: string;
@@ -14,6 +15,7 @@ export interface MikoButtonProps {
   loading?: boolean;
   fullWidth?: boolean;
   size?: ButtonSize;
+  tone?: ButtonTone;
   leftAccessory?: ReactNode;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -25,7 +27,27 @@ interface InternalBaseButtonProps extends MikoButtonProps {
   variant: ButtonVariant;
 }
 
-function getButtonColors(theme: MikoTheme, variant: ButtonVariant) {
+function getButtonColors(
+  theme: MikoTheme,
+  variant: ButtonVariant,
+  tone: ButtonTone,
+  isDark: boolean,
+) {
+  if (tone === 'destructive') {
+    if (variant === 'primary') {
+      return {
+        backgroundColor: theme.colors.statusDanger.text,
+        borderColor: theme.colors.statusDanger.text,
+        textColor: isDark ? mikoPalette.espresso : mikoPalette.white,
+      };
+    }
+    return {
+      backgroundColor: variant === 'secondary' ? theme.colors.surface : 'transparent',
+      borderColor: variant === 'secondary' ? theme.colors.statusDanger.border : 'transparent',
+      textColor: theme.colors.statusDanger.text,
+    };
+  }
+
   switch (variant) {
     case 'primary':
       return {
@@ -57,14 +79,15 @@ export function BaseButton({
   loading = false,
   fullWidth = false,
   size = 'md',
+  tone = 'default',
   leftAccessory,
   accessibilityLabel,
   accessibilityHint,
   testID,
   style,
 }: InternalBaseButtonProps) {
-  const { theme } = useMikoTheme();
-  const colors = getButtonColors(theme, variant);
+  const { isDark, theme } = useMikoTheme();
+  const colors = getButtonColors(theme, variant, tone, isDark);
   const isDisabled = disabled || loading;
 
   const minHeight = size === 'lg' ? 52 : TOUCH_TARGET_MIN_SIZE;

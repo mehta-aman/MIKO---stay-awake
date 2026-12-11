@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Phase 6 — Brand Integration, Application Polish & Device Readiness
+
+- Committed and pushed Phase 5 (`feat: implement personal dashboard and insights - phase 5`, `26a0dac`).
+- Audited `assets/brand/` and updated [assets/brand/ASSET_SPECIFICATIONS.md](./assets/brand/ASSET_SPECIFICATIONS.md) with an explicit Step-by-Step Asset Integration Guide; retained non-synthetic `MikoMascot` / `MikoWordmark` placeholders without fabricating replacement artwork.
+- Updated `MikoMascot` (`src/components/brand/MikoMascot.tsx`) to respect OS reduced-motion preferences via `AccessibilityInfo.isReduceMotionEnabled()`.
+- Fixed destructive CTA contrast and responsive modal button wrapping in `BaseButton` (`tone?: 'default' | 'destructive'`) and `ConfirmationDialog` (`accessibilityViewIsModal`, `loading`, WCAG AA contrast across light and dark modes).
+- Eliminated dead-end back navigation by adding `navigateBackSafely` (`src/navigation/safeBack.ts`) across protected & auth screens and ensured sync/completion/delete handlers catch and surface errors gracefully.
+- Upgraded interactive chip/pill touch targets to `>= 44dp` (`insights.tsx`, `explore.tsx`, `add.tsx`), replaced static 2026 custom range defaults in `insights.tsx`, added `keyboardDismissMode="on-drag"` to `ScreenContainer`, and configured `app.json` (`expo-splash-screen` plugin, `ITSAppUsesNonExemptEncryption: false`).
+- Added Phase 6 verification tests (`__tests__/phase6-polish-device-readiness.test.tsx`) and updated documentation.
+
 ### Phase 5 — Personal Dashboard & Insights
 
 - Committed Phase 4 (`feat: implement consumption logging and personal tracking - phase 4`, `7d90ea2`).

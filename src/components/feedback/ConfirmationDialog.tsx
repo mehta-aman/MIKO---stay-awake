@@ -13,6 +13,7 @@ export interface ConfirmationDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -27,6 +28,7 @@ export function ConfirmationDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   destructive = false,
+  loading = false,
   onConfirm,
   onCancel,
 }: ConfirmationDialogProps) {
@@ -36,12 +38,13 @@ export function ConfirmationDialog({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable
         style={[styles.backdrop, { backgroundColor: theme.colors.overlayBackdrop }]}
-        onPress={onCancel}
+        onPress={loading ? undefined : onCancel}
         accessibilityLabel="Dismiss confirmation dialog"
       >
         <Pressable
           onPress={() => {}}
           accessible
+          accessibilityViewIsModal
           accessibilityRole="alert"
           style={[
             styles.dialog,
@@ -60,19 +63,18 @@ export function ConfirmationDialog({
             {message}
           </MikoText>
           <View style={styles.actions}>
-            <SecondaryButton label={cancelLabel} onPress={onCancel} style={styles.actionBtn} />
+            <SecondaryButton
+              label={cancelLabel}
+              onPress={onCancel}
+              disabled={loading}
+              style={styles.actionBtn}
+            />
             <PrimaryButton
               label={confirmLabel}
+              tone={destructive ? 'destructive' : 'default'}
+              loading={loading}
               onPress={onConfirm}
-              style={{
-                ...styles.actionBtn,
-                ...(destructive
-                  ? {
-                      backgroundColor: theme.colors.statusDanger.text,
-                      borderColor: theme.colors.statusDanger.text,
-                    }
-                  : {}),
-              }}
+              style={styles.actionBtn}
             />
           </View>
         </Pressable>
@@ -95,6 +97,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 12,
     marginTop: 4,
   },

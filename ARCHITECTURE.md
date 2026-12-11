@@ -2,8 +2,8 @@
 
 ## High-Level Layers
 
-1. **Routing & Presentation (`app/`, `src/components/`, `src/theme/`, `src/showcase/`):**
-   - Expo Router file-based routing under `app/` with `miko://` deep linking:
+1. **Routing & Presentation (`app/`, `src/components/`, `src/navigation/`, `src/theme/`, `src/showcase/`):**
+   - Expo Router file-based routing under `app/` with `miko://` deep linking and `navigateBackSafely` (`src/navigation/safeBack.ts`) preventing empty-stack dead ends:
      - `app/index.tsx`: Splash & gate dispatcher.
      - `app/(auth)/`: `sign-in`, `sign-up`, `verify-email`, `forgot-password`, `reset-password`.
      - `app/onboarding/`: `index`, `slides`, `eligibility`, `preferences`, `consent`.

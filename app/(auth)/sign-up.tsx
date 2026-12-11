@@ -16,6 +16,7 @@ import { SupabaseConfigBanner } from '@/components/auth/SupabaseConfigBanner';
 import { signUpSchema } from '@/domain/validation/auth';
 import { signUpWithEmail } from '@/services/supabase';
 import { useAppSessionStore } from '@/state/useAppSessionStore';
+import { navigateBackSafely } from '@/navigation/safeBack';
 
 /** Account creation screen with Zod validation and email-verification routing. */
 export default function SignUpScreen() {
@@ -79,7 +80,7 @@ export default function SignUpScreen() {
       <ScreenHeader
         title="Create Account"
         subtitle="Stay aware. Stay ahead."
-        onBack={() => router.back()}
+        onBack={() => navigateBackSafely(router, '/(auth)/sign-in')}
       />
 
       <SupabaseConfigBanner />

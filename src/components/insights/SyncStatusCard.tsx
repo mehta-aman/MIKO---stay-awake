@@ -53,7 +53,11 @@ export function SyncStatusCard({
             testID="retry-sync-button"
           />
         ) : null}
-        {syncFeedback ? <MikoCaption tone="accent">{syncFeedback}</MikoCaption> : null}
+        {syncFeedback ? (
+          <MikoCaption tone="accent" accessibilityLiveRegion="polite">
+            {syncFeedback}
+          </MikoCaption>
+        ) : null}
       </View>
     </MikoCard>
   );

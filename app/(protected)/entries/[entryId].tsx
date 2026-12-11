@@ -27,6 +27,7 @@ import {
   useEntryDetail,
   useUpdateConsumptionEntry,
 } from '@/hooks/useConsumption';
+import { navigateBackSafely } from '@/navigation/safeBack';
 import { useAppSessionStore } from '@/state/useAppSessionStore';
 
 /**
@@ -66,7 +67,10 @@ export default function EntryDetailScreen() {
   if (entryQuery.isLoading) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Entry Details" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Entry Details"
+          onBack={() => navigateBackSafely(router, '/(protected)/sessions')}
+        />
         <LoadingState message="Loading entry..." />
       </ScreenContainer>
     );
@@ -75,7 +79,10 @@ export default function EntryDetailScreen() {
   if (entryQuery.isError) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Entry Details" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Entry Details"
+          onBack={() => navigateBackSafely(router, '/(protected)/sessions')}
+        />
         <ErrorState
           title="Could not load entry"
           message={entryQuery.error.message}
@@ -88,7 +95,10 @@ export default function EntryDetailScreen() {
   if (!entry) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Entry Details" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Entry Details"
+          onBack={() => navigateBackSafely(router, '/(protected)/sessions')}
+        />
         <EmptyState
           title="Entry not found"
           description="This consumption entry may have been removed."
@@ -129,9 +139,14 @@ export default function EntryDetailScreen() {
   };
 
   const handleConfirmDelete = async () => {
-    setConfirmDeleteOpen(false);
-    await deleteMutation.mutateAsync(entry.id);
-    router.replace(`/(protected)/sessions/${entry.sessionId}` as never);
+    try {
+      await deleteMutation.mutateAsync(entry.id);
+      setConfirmDeleteOpen(false);
+      router.replace(`/(protected)/sessions/${entry.sessionId}` as never);
+    } catch (error) {
+      setConfirmDeleteOpen(false);
+      setEditError(error instanceof Error ? error.message : 'Unable to delete entry right now.');
+    }
   };
 
   return (
@@ -139,7 +154,7 @@ export default function EntryDetailScreen() {
       <ScreenHeader
         title={entry.beverageNameSnapshot}
         subtitle={`${entry.brandNameSnapshot ?? 'Custom'} · ${entry.categoryNameSnapshot ?? 'Beverage'}`}
-        onBack={() => router.back()}
+        onBack={() => navigateBackSafely(router, `/(protected)/sessions/${entry.sessionId}`)}
       />
 
       <MikoSection title="Calculation Breakdown" subtitle={`Engine v${entry.calculationVersion}`}>
@@ -257,6 +272,7 @@ export default function EntryDetailScreen() {
         message="This removes the drink from the session and updates session totals."
         confirmLabel="Delete"
         destructive
+        loading={deleteMutation.isPending}
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmDeleteOpen(false)}
       />

@@ -15,6 +15,7 @@ import {
 import { SupabaseConfigBanner } from '@/components/auth/SupabaseConfigBanner';
 import { forgotPasswordSchema } from '@/domain/validation/auth';
 import { sendPasswordRecoveryEmail } from '@/services/supabase';
+import { navigateBackSafely } from '@/navigation/safeBack';
 
 /** Requests a Supabase password-recovery email targeting miko://auth/reset-password. */
 export default function ForgotPasswordScreen() {
@@ -53,7 +54,7 @@ export default function ForgotPasswordScreen() {
       <ScreenHeader
         title="Password Recovery"
         subtitle="We will send a secure reset link to your email."
-        onBack={() => router.back()}
+        onBack={() => navigateBackSafely(router, '/(auth)/sign-in')}
       />
 
       <SupabaseConfigBanner />

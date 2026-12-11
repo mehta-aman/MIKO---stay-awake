@@ -38,6 +38,7 @@ export function ScreenContainer({
   const innerContent = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[
         {

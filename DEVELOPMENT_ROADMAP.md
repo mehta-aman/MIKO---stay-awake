@@ -12,13 +12,13 @@ Work proceeds strictly sequentially. Each phase must be tested, documented, and 
   - Reused Phase 3 `BigInt` alcohol engine (`calculateAlcoholMetrics`) + dynamic `calculateSessionTotals`, snapshot preservation, and Zod validation.
   - Scoped SQLite local drafts, stable UUID idempotency keys, ordered retry sync queue, and remote Supabase repository.
   - Start Session, Add Beverage, Session Overview, Session History, and Entry Details screens.
-- **Phase 5: Dashboard and insights** _(Current — Complete, awaiting review & approval)_
+- **Phase 5: Dashboard and insights** _(Approved & Committed: `26a0dac`)_
   - Personalized Home dashboard (`app/(protected)/home.tsx`), `7d`/`30d`/`90d`/`custom` Insights (`app/(protected)/insights.tsx`), accessible `MikoBarChart` + data table, `SyncStatusCard`, and `ProtectedBottomNav`.
   - Timezone-aware date ranges (`Intl.DateTimeFormat`), deduplicated local+remote aggregation (`src/domain/insights/`), missing-ABV exclusion rules, and zero-baseline period comparisons.
   - Bounded `SECURITY INVOKER` SQL RPCs (`202612110006_dashboard_insights_rpc.sql`), `insightsRepository.ts`, `useInsights.ts`, and per-user sync timestamps (`syncMetadata.ts`).
-- **Phase 6: Offline support hardening and notifications**
-  - Explicit conflict resolution UI for concurrent edits, connectivity auto-sync, notification preferences and scheduling.
+- **Phase 6: Brand integration, application polish, and device readiness** _(Current — Complete, awaiting review & approval)_
+  - Asset integration guide, reduce-motion mascot support, WCAG AA destructive confirmation contrast, `navigateBackSafely` non-dead-end routing, `>= 44dp` touch targets, responsible copy audit, and iOS/Android platform configuration readiness.
 - **Phase 7: Security, testing and quality assurance**
-  - Live PostgreSQL/Supabase RLS verification, accessibility & contrast audit, device/simulator verification on iOS and Android.
+  - Live PostgreSQL/Supabase RLS verification, runtime device/simulator QA on iOS and Android, offline conflict & notification hardening.
 - **Phase 8: Production builds and release preparation**
-  - EAS Build profiles, store metadata, production environment verification, release checklist.
+  - Approved transparent brand asset & icon swap, EAS Build profiles, store metadata, production environment verification, release checklist.

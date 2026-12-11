@@ -23,6 +23,7 @@ import {
 } from '@/domain/calculations';
 import type { FieldAvailabilityStatus } from '@/domain/models/catalogue';
 import { useBeverageDetail } from '@/hooks/useBeverageCatalogue';
+import { navigateBackSafely } from '@/navigation/safeBack';
 
 function fieldStatusToBadge(status: FieldAvailabilityStatus): {
   variant: StatusBadgeVariant;
@@ -54,7 +55,10 @@ export default function BeverageDetailScreen() {
   if (detailQuery.isLoading) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Beverage Details" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Beverage Details"
+          onBack={() => navigateBackSafely(router, '/(protected)/explore')}
+        />
         <LoadingState message="Loading product details..." />
       </ScreenContainer>
     );
@@ -63,7 +67,10 @@ export default function BeverageDetailScreen() {
   if (detailQuery.isError) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Beverage Details" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Beverage Details"
+          onBack={() => navigateBackSafely(router, '/(protected)/explore')}
+        />
         <ErrorState
           title="Could not load product"
           message={detailQuery.error.message}
@@ -77,12 +84,15 @@ export default function BeverageDetailScreen() {
   if (!item) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Beverage Details" onBack={() => router.back()} />
+        <ScreenHeader
+          title="Beverage Details"
+          onBack={() => navigateBackSafely(router, '/(protected)/explore')}
+        />
         <EmptyState
           title="Beverage unavailable"
           description="This product could not be found or is not published for catalogue viewing."
           actionLabel="Back to Explore"
-          onAction={() => router.back()}
+          onAction={() => navigateBackSafely(router, '/(protected)/explore')}
         />
       </ScreenContainer>
     );
@@ -105,7 +115,7 @@ export default function BeverageDetailScreen() {
       <ScreenHeader
         title={item.productName}
         subtitle={`${item.brand.name} · ${item.category.name}`}
-        onBack={() => router.back()}
+        onBack={() => navigateBackSafely(router, '/(protected)/explore')}
       />
 
       {item.isDevelopmentFixture ? (

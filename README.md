@@ -12,8 +12,9 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
   - Phase 2: Supabase authentication, SecureStore session handling, configurable jurisdiction eligibility, onboarding flow, and protected access gates (`4b9fc24`)
   - Phase 3: Supabase PostgreSQL migrations + RLS policies, decimal-safe alcohol calculation engine, beverage catalogue provider layer, Explore & Beverage Detail screens (`16019e3`)
   - Phase 4: Authoritative eligibility RPC, consumption sessions & entries migrations + RLS, SQLite offline drafts & idempotent sync queue, Start Session, Add Beverage, Session Overview, Session History, and Entry Details screens (`7d90ea2`)
-  - Phase 5: Personalized Home dashboard, Insights trends (`7d`/`30d`/`90d`/`custom`), weekday & beverage preferences, zero-baseline period comparisons, accessible charts + tables, sync metadata & bounded RPCs
-- **Approved Assets Pending:** Individual transparent MIKO logo/wordmark and 9 meerkat expression files in `assets/brand/`.
+  - Phase 5: Personalized Home dashboard, Insights trends (`7d`/`30d`/`90d`/`custom`), weekday & beverage preferences, zero-baseline period comparisons, accessible charts + tables, sync metadata & bounded RPCs (`26a0dac`)
+  - Phase 6: Brand asset integration guide, reduced-motion mascot, WCAG AA destructive confirmation contrast, safe back navigation helper (`navigateBackSafely`), `>= 44dp` touch targets, keyboard scroll dismissal, and iOS/Android platform config readiness
+- **Approved Assets Pending:** Individual transparent MIKO logo/wordmark, 9 meerkat expression files in `assets/brand/`, and final opaque/adaptive icon artwork replacing Phase 0 template icons.
 
 ## Supabase Setup Requirements
 

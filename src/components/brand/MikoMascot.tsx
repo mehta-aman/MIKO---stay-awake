@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Image, StyleSheet, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Image, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { MikoCaption } from '../typography/MikoCaption';
 import { MikoLabel } from '../typography/MikoLabel';
@@ -44,13 +44,45 @@ export function MikoMascot({
 }: MikoMascotProps) {
   const { theme } = useMikoTheme();
   const [translateY] = useState(() => new Animated.Value(0));
+  const [reduceMotionEnabled, setReduceMotionEnabled] = useState<boolean | null>(() =>
+    typeof AccessibilityInfo.isReduceMotionEnabled === 'function' ? null : false,
+  );
 
   const dimension = typeof size === 'number' ? size : PRESET_SIZES[size];
   const slot = MASCOT_EXPRESSION_ASSETS[expression];
   const resolvedLabel = accessibilityLabel ?? `MIKO meerkat mascot (${expression} expression)`;
 
   useEffect(() => {
-    if (!animated) {
+    let active = true;
+    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
+      void AccessibilityInfo.isReduceMotionEnabled()
+        .then((enabled) => {
+          if (active) {
+            setReduceMotionEnabled(enabled);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setReduceMotionEnabled(false);
+          }
+        });
+    }
+
+    const subscription =
+      typeof AccessibilityInfo.addEventListener === 'function'
+        ? AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
+            setReduceMotionEnabled(enabled);
+          })
+        : null;
+
+    return () => {
+      active = false;
+      subscription?.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!animated || reduceMotionEnabled !== false) {
       translateY.setValue(0);
       return;
     }
@@ -72,7 +104,7 @@ export function MikoMascot({
 
     loop.start();
     return () => loop.stop();
-  }, [animated, translateY]);
+  }, [animated, reduceMotionEnabled, translateY]);
 
   return (
     <Animated.View

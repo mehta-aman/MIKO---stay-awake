@@ -1,6 +1,6 @@
 # MIKO — Database Schema Specification
 
-> **Status:** Phase 5 migrations authored under `supabase/migrations/` (`0001`–`0006`). Static/unit checks passed; live PostgreSQL/Supabase execution and runtime RLS tests remain pending until a Supabase instance is connected.
+> **Status:** Phase 6 migrations authored under `supabase/migrations/` (`0001`–`0007`). Static/unit checks passed; remote schema tables and RLS are live on the connected Supabase project, and runtime multi-user JWT verification remains open for Phase 7.
 
 ## Migrations
 
@@ -10,6 +10,7 @@
 4. [202612110004_authoritative_eligibility_rpc.sql](./supabase/migrations/202612110004_authoritative_eligibility_rpc.sql) — Structured policy rules for `2026.02-in-draft` (`pending_legal_review` preserved) and `SECURITY DEFINER` RPC `evaluate_and_record_eligibility` that fails closed when `legal_review_status <> 'approved'`.
 5. [202612110005_consumption_logging.sql](./supabase/migrations/202612110005_consumption_logging.sql) — `consumption_sessions`, `consumption_entries`, `consumption_session_totals` (`security_invoker = true` dynamic view), composite ownership FK, decimal-safe calculation trigger, audit triggers, and strict RLS.
 6. [202612110006_dashboard_insights_rpc.sql](./supabase/migrations/202612110006_dashboard_insights_rpc.sql) — Bounded `SECURITY INVOKER` query RPCs (`get_bounded_consumption_sessions`, `get_bounded_consumption_entries`, `get_period_consumption_summary`) enforcing caller RLS and `auth.uid() = user_id AND public.is_eligible_authenticated_user()`.
+7. [202612110007_fix_eligibility_rpc_ambiguity.sql](./supabase/migrations/202612110007_fix_eligibility_rpc_ambiguity.sql) — Qualifies `jurisdiction_policy_versions` columns (`jpv.`) and sets `#variable_conflict use_column` in `evaluate_and_record_eligibility` to resolve PostgreSQL `42702` (`column reference "legal_review_status" is ambiguous`).
 
 ## Session Totals Strategy (No Duplicate Stored Totals)
 
