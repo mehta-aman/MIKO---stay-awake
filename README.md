@@ -6,20 +6,21 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
 
 ## Current Status
 
-- **Active Milestone:** Phase 0 — Repository inspection and project foundation
-- **Approved Assets Pending:** MIKO logo/wordmark and meerkat mascot files in `assets/brand/`
+- **Completed:** Phase 0 (Expo + TypeScript foundation, committed) & Phase 1 (Brand design system, `Fredoka` + `Nunito Sans` font loading, light/dark themes, reusable component library, and temporary showcase screen).
+- **Approved Assets Pending:** Individual transparent MIKO logo/wordmark and 9 meerkat expression files in `assets/brand/` (see [assets/brand/ASSET_SPECIFICATIONS.md](./assets/brand/ASSET_SPECIFICATIONS.md)).
 
 ## Technology Stack
 
-- **Mobile Framework:** Expo (`~58.1.2`), React Native (`0.88.2`), React (`19.3.0`), TypeScript (`~6.0.3`)
+- **Mobile Framework:** Expo (`~58.1.2`), React Native (`0.88.2`), React (`19.3.0`), TypeScript (`~6.0.3`), Node.js `v24.24.0` LTS
 - **Navigation:** Expo Router (`~58.0.35`)
+- **Typography & UI:** `@expo-google-fonts/fredoka`, `@expo-google-fonts/nunito-sans`, `expo-font`, `expo-splash-screen`, `@expo/vector-icons`
 - **State & Validation:** TanStack Query (`^5.108.7`), Zustand (`^5.1.0`), Zod (`^4.6.7`)
 - **Backend & Local Storage:** Supabase (`@supabase/supabase-js`), `expo-secure-store`, `expo-sqlite`
-- **Testing & Quality:** Jest (`^30.5.2`), `jest-expo`, React Native Testing Library, ESLint, Prettier
+- **Testing & Quality:** Jest (`^30.5.2`), `jest-expo`, React Native Testing Library (`^14.1.1`), ESLint, Prettier
 
 ## Getting Started
 
-1. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+1. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (when enabling Phases 2–3).
 2. Install dependencies:
    ```bash
    npm install
@@ -28,9 +29,10 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
    ```bash
    npm run typecheck
    npm run lint
+   npm run format:check
    npm test
    ```
-4. Start the Expo development server:
+4. Start the Expo development server (currently displays the Phase 1 Design System Showcase):
    ```bash
    npx expo start
    ```

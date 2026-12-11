@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import PhaseZeroFoundationScreen from '../app/index';
+import PhaseOneShowcaseRoute from '../app/index';
 import { APP_DEFAULTS, DEFAULT_APP_LOCALE, DEFAULT_MEASUREMENT_UNITS } from '@/config/defaults';
 import { getPublicEnvConfig } from '@/config/env';
-import { darkTheme, lightTheme, mikoPalette, typography } from '@/theme';
+import { darkTheme, lightTheme, mikoPalette, MikoThemeProvider, typography } from '@/theme';
 import { BRAND_ASSET_SLOTS } from '@/theme/assets';
 
 const TEST_INITIAL_METRICS = {
@@ -13,25 +13,19 @@ const TEST_INITIAL_METRICS = {
 };
 
 describe('Phase 0 Foundation', () => {
-  it('renders MIKO brand identity, palette swatches, defaults, and non-diagnostic notice', async () => {
+  it('renders root app route inside SafeAreaProvider and MikoThemeProvider', async () => {
     await render(
       <SafeAreaProvider initialMetrics={TEST_INITIAL_METRICS}>
-        <PhaseZeroFoundationScreen />
+        <MikoThemeProvider>
+          <PhaseOneShowcaseRoute />
+        </MikoThemeProvider>
       </SafeAreaProvider>,
     );
 
     expect(screen.getByLabelText('MIKO')).toBeTruthy();
     expect(screen.getByText('Stay aware. Stay ahead.')).toBeTruthy();
-    expect(screen.getByText('Phase 0 Foundation Status')).toBeTruthy();
-    expect(screen.getByText('en-IN')).toBeTruthy();
-    expect(screen.getByText('Fredoka + Nunito Sans')).toBeTruthy();
     expect(screen.getByLabelText('Warm Ivory #F5F0E6')).toBeTruthy();
     expect(screen.getByLabelText('Terracotta #BD8058')).toBeTruthy();
-    expect(
-      screen.getByText(
-        /not a medical diagnostic tool and never communicates safe drinking limits/i,
-      ),
-    ).toBeTruthy();
   });
 
   it('exposes exact approved palette, light/dark themes, and Fredoka + Nunito Sans tokens', () => {
@@ -43,8 +37,8 @@ describe('Phase 0 Foundation', () => {
       sage: '#788477',
       white: '#FFFFFF',
     });
-    expect(lightTheme.background).toBe('#F5F0E6');
-    expect(darkTheme.background).toBe('#29251F');
+    expect(lightTheme.colors.background).toBe('#F5F0E6');
+    expect(darkTheme.colors.background).toBe('#29251F');
     expect(typography.fonts.heading).toBe('Fredoka');
     expect(typography.fonts.body).toBe('Nunito Sans');
   });

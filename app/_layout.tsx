@@ -4,10 +4,32 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { lightTheme } from '@/theme';
+import { ensureSplashPrevented, MikoThemeProvider, useMikoFonts, useMikoTheme } from '@/theme';
 
-/** Root Expo Router layout wrapping the app in SafeArea and TanStack Query providers. */
+ensureSplashPrevented();
+
+function RootNavigator() {
+  const { isDark, theme } = useMikoTheme();
+
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      />
+    </>
+  );
+}
+
+/**
+ * Root Expo Router layout: keeps splash visible until Fredoka & Nunito Sans fonts load,
+ * then provides SafeArea, MIKO Warm Ivory/Espresso theme, and TanStack Query context.
+ */
 export default function RootLayout() {
+  const { isReady } = useMikoFonts();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -20,16 +42,16 @@ export default function RootLayout() {
       }),
   );
 
+  if (!isReady) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: lightTheme.background },
-          }}
-        />
+        <MikoThemeProvider initialMode="light">
+          <RootNavigator />
+        </MikoThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

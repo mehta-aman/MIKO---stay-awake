@@ -2,22 +2,36 @@
 
 > **Strict rule:** Use the latest approved MIKO mascot and logo reference as the visual source of truth. Do not redesign the meerkat mascot, invent replacement characters, or use an entire composite reference sheet as a substitute for individual transparent asset files.
 
-## Required Individual Asset Files
+## Required Individual Brand Lockup & App Icon Files
 
-Export each item below as an individual file with a **transparent background** (except the opaque App Icon):
+| File Name                                        | Format                        | Target Dimensions / Scale    | Notes                                                                                                          |
+| ------------------------------------------------ | ----------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `miko-wordmark-light.svg` (or `@1x/@2x/@3x.png`) | SVG or Transparent PNG        | Vector / `600x180px` (`@3x`) | Rounded custom `MIKO` lettering in Espresso (`#29251F`) with Terracotta (`#BD8058`) accent on `K`.             |
+| `miko-wordmark-dark.svg` (or `@1x/@2x/@3x.png`)  | SVG or Transparent PNG        | Vector / `600x180px` (`@3x`) | Warm Ivory (`#F5F0E6`) lettering with Terracotta (`#BD8058`) accent on `K` for dark backgrounds.               |
+| `miko-logo-lockup.png`                           | Transparent PNG (or SVG)      | `900x400px` (`@3x`)          | Approved mascot + `MIKO` wordmark lockup for Splash/Onboarding.                                                |
+| `miko-mascot-primary.png`                        | Transparent PNG (or SVG)      | `900x900px` (`@3x`)          | Primary tan-and-cream meerkat mascot matching exact face proportions, eye shape/color, and dark brown details. |
+| `miko-mascot-avatar.png`                         | Transparent PNG               | `360x360px` (`@3x`)          | Head/bust framing for compact Home greeting and awareness cards.                                               |
+| `miko-app-icon.png`                              | Opaque PNG (no alpha for iOS) | `1024x1024px`                | Centered mark on Warm Ivory (`#F5F0E6`) background.                                                            |
+| `miko-adaptive-foreground.png`                   | Transparent PNG               | `1024x1024px`                | Android adaptive icon safe-zone foreground (`66%` inner circle).                                               |
+| `miko-splash-icon.png`                           | Transparent PNG               | `1200x1200px`                | Centered splash artwork rendered over `#F5F0E6` splash background.                                             |
 
-| File Name                                        | Format                        | Target Dimensions / Scale    | Notes                                                                                                             |
-| ------------------------------------------------ | ----------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `miko-wordmark-light.svg` (or `@1x/@2x/@3x.png`) | SVG or Transparent PNG        | Vector / `600x180px` (`@3x`) | Rounded custom `MIKO` lettering in Espresso (`#29251F`) with Terracotta (`#BD8058`) accent on `K`.                |
-| `miko-wordmark-dark.svg` (or `@1x/@2x/@3x.png`)  | SVG or Transparent PNG        | Vector / `600x180px` (`@3x`) | Warm Ivory (`#F5F0E6`) lettering with Terracotta (`#BD8058`) accent on `K` for dark backgrounds.                  |
-| `miko-logo-lockup.png`                           | Transparent PNG (or SVG)      | `900x400px` (`@3x`)          | Approved mascot + `MIKO` wordmark lockup for Splash/Onboarding.                                                   |
-| `miko-mascot-primary.png`                        | Transparent PNG (or SVG)      | `900x900px` (`@3x`)          | Approved tan-and-cream meerkat mascot with consistent proportions, large expressive eyes, and illustration style. |
-| `miko-mascot-avatar.png`                         | Transparent PNG               | `360x360px` (`@3x`)          | Head/bust framing for compact Home greeting and awareness cards.                                                  |
-| `miko-app-icon.png`                              | Opaque PNG (no alpha for iOS) | `1024x1024px`                | Centered mark on Warm Ivory (`#F5F0E6`) background.                                                               |
-| `miko-adaptive-foreground.png`                   | Transparent PNG               | `1024x1024px`                | Android adaptive icon safe-zone foreground (`66%` inner circle).                                                  |
-| `miko-splash-icon.png`                           | Transparent PNG               | `1200x1200px`                | Centered splash artwork rendered over `#F5F0E6` splash background.                                                |
+## Required Individual Mascot Expression Files (`src/theme/assets.ts`)
 
-## Required Font Files (`assets/fonts/`)
+Each expression must be supplied as an individual transparent-background PNG (`900x900px` at `@3x`) preserving the approved meerkat proportions, cream face/belly, warm tan body, dark brown markings, and expressive eyes:
 
-- **Headings:** `Fredoka` (`Fredoka-Medium.ttf`, `Fredoka-SemiBold.ttf`, `Fredoka-Bold.ttf` via SIL Open Font License / `@expo-google-fonts/fredoka` in Phase 1).
-- **Body:** `Nunito Sans` (`NunitoSans-Regular.ttf`, `NunitoSans-Medium.ttf`, `NunitoSans-SemiBold.ttf`, `NunitoSans-Bold.ttf` via SIL Open Font License / `@expo-google-fonts/nunito-sans` in Phase 1).
+- `miko-mascot-friendly.png`
+- `miko-mascot-curious.png`
+- `miko-mascot-thinking.png`
+- `miko-mascot-observant.png`
+- `miko-mascot-happy.png`
+- `miko-mascot-surprised.png`
+- `miko-mascot-sleepy.png`
+- `miko-mascot-concerned.png`
+- `miko-mascot-celebrating.png`
+
+Until individual files are supplied, `MikoMascot` displays a documented placeholder box indicating the requested expression without redrawing or substituting the mascot.
+
+## Required Font Packages (`assets/fonts/` / `@expo-google-fonts`)
+
+- **Headings:** `@expo-google-fonts/fredoka` (`Fredoka_400Regular`, `Fredoka_500Medium`, `Fredoka_600SemiBold`, `Fredoka_700Bold`).
+- **Body:** `@expo-google-fonts/nunito-sans` (`NunitoSans_400Regular`, `NunitoSans_500Medium`, `NunitoSans_600SemiBold`, `NunitoSans_700Bold`).

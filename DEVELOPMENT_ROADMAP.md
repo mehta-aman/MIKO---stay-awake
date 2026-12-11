@@ -2,10 +2,14 @@
 
 Work proceeds strictly sequentially. Each phase must be tested, documented, and approved before starting the next.
 
-- **Phase 0: Repository inspection and project foundation** _(Current — Complete, awaiting review & approval)_
-  - Git initialization, Expo (`~58.1.2`) + React Native (`0.88.2`) + strict TypeScript (`~6.0.3`), Expo Router (`miko` scheme, `com.miko.stayaware` identifiers), directory architecture, compatible dependency installation via `npx expo install`, `.env.example` & `src/config/env.ts`, configurable defaults (`en-IN`, `ml`/`grams`/`ABV %`, configurable jurisdiction legal age, explicit conflict detection), design-token foundation (`src/theme/tokens.ts` with approved palette, light/dark themes, `Fredoka` + `Nunito Sans`), individual transparent asset placeholder specs (`assets/brand/ASSET_SPECIFICATIONS.md`, `src/theme/assets.ts`), ESLint/Prettier/Jest/RNTL setup, EAS config (`eas.json`), and complete documentation suite.
-- **Phase 1: Brand design system and reusable components**
-  - Register `Fredoka` and `Nunito Sans` font files, integrate approved individual transparent MIKO mascot & logo files, build accessible reusable UI primitives and bottom navigation shell.
+- **Phase 0: Repository inspection and project foundation** _(Approved & Committed: `e63a829`)_
+  - Git initialization, Expo + React Native + strict TypeScript, Expo Router, directory architecture, compatible dependencies, `.env.example`, configurable defaults (`en-IN`, `ml`/`grams`/`ABV %`), design-token baseline, ESLint/Prettier/Jest/RNTL, EAS config, documentation suite.
+- **Phase 1: Brand design system and reusable components** _(Current — Complete, awaiting review & approval)_
+  - Switched local runtime to Node `v24.24.0` LTS.
+  - Installed `expo-font`, `expo-splash-screen`, `expo-asset`, `@expo-google-fonts/fredoka`, `@expo-google-fonts/nunito-sans`, `@expo/vector-icons`.
+  - Built complete semantic design system (`src/theme/tokens.ts`, `ThemeProvider.tsx`, `fonts.ts`, `assets.ts`) with Warm Ivory light mode (default) and warm Espresso dark mode.
+  - Built 25 reusable components across Typography, Buttons, Containers, Inputs, Feedback, Navigation, and Brand (`MikoWordmark`, `MikoMascot` with 9 expression slots).
+  - Built temporary `DesignSystemShowcase` verification screen and comprehensive component tests.
 - **Phase 2: Authentication and onboarding**
   - Splash, onboarding (product intro, configurable jurisdiction legal-age check, locale/unit preferences, privacy consent), Supabase Auth (sign up, sign in, password recovery, sign out) with SecureStore session persistence.
 - **Phase 3: Database and beverage catalogue**
