@@ -23,6 +23,7 @@ import {
   resolveJurisdictionEligibility,
   type EligibilityResolutionResult,
 } from '@/domain/jurisdiction';
+import { submitAuthoritativeEligibility } from '@/services/supabase';
 import { useAppSessionStore } from '@/state/useAppSessionStore';
 
 const OTHER_COUNTRY_CODE = 'OTHER';
@@ -92,27 +93,39 @@ export default function OnboardingEligibilityScreen() {
 
   const handleVerifyEligibility = async () => {
     const env = getPublicEnvConfig();
-    const evaluation = resolveJurisdictionEligibility(
-      {
-        dateOfBirth: dob,
-        countryCode: countryCode ?? '',
-        stateCode: stateCode,
-      },
-      {
+    const checkInput = {
+      dateOfBirth: dob,
+      countryCode: countryCode ?? '',
+      stateCode,
+    };
+
+    let evaluation: EligibilityResolutionResult;
+    if (env.isSupabaseConfigured) {
+      const serverRes = await submitAuthoritativeEligibility(checkInput);
+      if (!serverRes.ok) {
+        evaluation = {
+          isEligible: false,
+          status: 'policy_pending_legal_review',
+          policyVersion: DEFAULT_JURISDICTION_POLICY_REGISTRY.policyVersion,
+          legalReviewStatus: DEFAULT_JURISDICTION_POLICY_REGISTRY.legalReviewStatus,
+          minimumLegalAgeYears: null,
+          calculatedAgeYears: null,
+          countryCode: checkInput.countryCode.trim().toUpperCase(),
+          stateCode: checkInput.stateCode?.trim().toUpperCase() || null,
+          message: serverRes.message,
+        };
+      } else {
+        evaluation = serverRes.data;
+      }
+    } else {
+      evaluation = resolveJurisdictionEligibility(checkInput, {
         registry: DEFAULT_JURISDICTION_POLICY_REGISTRY,
         appEnv: env.appEnv,
-      },
-    );
+      });
+    }
 
     setResult(evaluation);
-    await saveEligibilityCheck(
-      {
-        dateOfBirth: dob,
-        countryCode: countryCode ?? '',
-        stateCode,
-      },
-      evaluation,
-    );
+    await saveEligibilityCheck(checkInput, evaluation);
 
     if (evaluation.isEligible) {
       router.replace('/onboarding/preferences' as never);

@@ -25,6 +25,7 @@ jest.mock('expo-sqlite', () => ({
   openDatabaseAsync: jest.fn(async () => ({
     execAsync: jest.fn(async () => undefined),
     getFirstAsync: jest.fn(async () => null),
+    getAllAsync: jest.fn(async () => []),
     runAsync: jest.fn(async () => ({ changes: 0, lastInsertRowId: 0 })),
   })),
 }));

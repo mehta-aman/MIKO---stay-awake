@@ -14,5 +14,7 @@ export type { AuthFailureCode, AuthServiceResult } from './authService';
 export { getSupabaseClient, resetSupabaseClientCache } from './client';
 export { handleAuthDeepLink, parseAuthDeepLink } from './deepLinks';
 export type { AuthDeepLinkResult, ParsedAuthDeepLink } from './deepLinks';
+export { submitAuthoritativeEligibility } from './eligibilityService';
+export type { ServerEligibilityResult } from './eligibilityService';
 export { createSecureStoreAdapter, secureStoreAdapter } from './secureStorage';
 export type { SecureStorageBackend, SupabaseStorageAdapter } from './secureStorage';

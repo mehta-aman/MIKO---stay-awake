@@ -48,7 +48,7 @@ export default function ProtectedHomeShellScreen() {
           </MikoHeading>
           <MikoText variant="bodySmall" tone="secondary" align="center">
             Authentication, jurisdiction eligibility, preferences, and privacy consent are active.
-            Consumption tracking features arrive in Phases 3–5.
+            Start a session to record consumption or explore verified beverages.
           </MikoText>
         </View>
       </MikoCard>
@@ -72,6 +72,18 @@ export default function ProtectedHomeShellScreen() {
 
       <View style={styles.actions}>
         <PrimaryButton
+          label="Start Consumption Session"
+          onPress={() => router.push('/(protected)/sessions/start' as never)}
+          fullWidth
+          testID="protected-start-session-button"
+        />
+        <SecondaryButton
+          label="Session History"
+          onPress={() => router.push('/(protected)/sessions' as never)}
+          fullWidth
+          testID="protected-session-history-button"
+        />
+        <SecondaryButton
           label="Explore Beverage Catalogue"
           onPress={() => router.push('/(protected)/explore' as never)}
           fullWidth

@@ -1,38 +1,26 @@
 # MIKO — Database Schema Specification
 
-> **Status:** Phase 3 SQL migrations authored under `supabase/migrations/`. Static structural checks passed; live PostgreSQL/Supabase execution and runtime RLS tests remain pending until a Supabase instance is connected.
+> **Status:** Phase 4 migrations authored under `supabase/migrations/` (`0001`–`0005`). Static/unit checks passed; live PostgreSQL/Supabase execution and runtime RLS tests remain pending until a Supabase instance is connected.
 
 ## Migrations
 
 1. [202612110001_user_account_and_eligibility.sql](./supabase/migrations/202612110001_user_account_and_eligibility.sql) — User accounts, preferences, versioned jurisdiction policies, eligibility checks, immutable consent ledger, and audit log.
-2. [202612110002_beverage_catalogue.sql](./supabase/migrations/202612110002_beverage_catalogue.sql) — Beverage categories, brands, data sources, products, verifications, nutrition, user correction submissions, search indexes, and PostgreSQL `NUMERIC` alcohol calculation helpers.
-3. [202612110003_rls_policies.sql](./supabase/migrations/202612110003_rls_policies.sql) — Enables Row Level Security on all 13 tables, revokes unsafe default privileges, defines `public.is_eligible_authenticated_user()`, and applies least-privilege access policies.
+2. [202612110002_beverage_catalogue.sql](./supabase/migrations/202612110002_beverage_catalogue.sql) — Beverage categories, brands, data sources, products, verifications, nutrition, user correction submissions, search indexes, and PostgreSQL `NUMERIC` alcohol math helpers.
+3. [202612110003_rls_policies.sql](./supabase/migrations/202612110003_rls_policies.sql) — RLS policies for user, eligibility, consent, and beverage catalogue tables.
+4. [202612110004_authoritative_eligibility_rpc.sql](./supabase/migrations/202612110004_authoritative_eligibility_rpc.sql) — Structured policy rules for `2026.02-in-draft` (`pending_legal_review` preserved) and `SECURITY DEFINER` RPC `evaluate_and_record_eligibility` that fails closed when `legal_review_status <> 'approved'`.
+5. [202612110005_consumption_logging.sql](./supabase/migrations/202612110005_consumption_logging.sql) — `consumption_sessions`, `consumption_entries`, `consumption_session_totals` (`security_invoker = true` dynamic view), composite ownership FK, decimal-safe calculation trigger, audit triggers, and strict RLS.
 
-## Tables & Purpose
+## Session Totals Strategy (No Duplicate Stored Totals)
 
-### User & Account Domain (Strictly Private, Owner-Only RLS)
+`consumption_sessions` intentionally does **not** store mutable `total_ethanol_grams` or `total_alcohol_calories` columns that could drift from entries. Instead:
 
-| Table                          | Purpose                                                                                                                                                                                                                  |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `profiles`                     | Minimal user profile metadata (`id` FK to `auth.users`, optional `display_name`, `locale`).                                                                                                                              |
-| `user_preferences`             | Configurable user locale (`en-IN`), volume unit (`ml`/`fl_oz`), pure alcohol unit (`grams`/`oz`), concentration unit, and theme mode.                                                                                    |
-| `jurisdiction_policy_versions` | Versioned legal-age policy definitions (`policy_version`, `legal_review_status`, `policy_rules`). Read-only to authenticated users; writable only by `service_role`.                                                     |
-| `jurisdiction_eligibility`     | User DOB, country/state, `policy_version`, `eligibility_status`, and `is_eligible`. Direct writes by `anon`/`authenticated` are revoked so users cannot self-approve eligibility or alter policy versions.               |
-| `consent_records`              | Append-only historical ledger of `privacy_policy`, `awareness_reminders`, and `product_updates` consents with `policy_version` and `recorded_at`. Protected by `prevent_row_mutation()` trigger against updates/deletes. |
-| `data_change_logs`             | Immutable audit trail for account, eligibility, consent, and export lifecycle events.                                                                                                                                    |
+- **PostgreSQL:** `public.consumption_session_totals` (`WITH (security_invoker = true)`) dynamically aggregates `COUNT(e.id)`, `SUM(e.volume_ml)`, `SUM(e.ethanol_grams)`, and `SUM(e.alcohol_calories)` from `consumption_entries`.
+- **Client:** `calculateSessionTotals()` (`src/domain/calculations/sessionTotals.ts`) dynamically aggregates active local entries with exact `BigInt` decimal summation.
 
-### Beverage Catalogue Domain (Published & Verified Access for Eligible Users)
+## Phase 4 Consumption Tables
 
-| Table                    | Purpose                                                                                                                                                                                                                                                                                   |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `beverage_categories`    | Normalized beverage categories (`beer`, `wine`, `spirits`, `whisky`, `vodka`, `rum`, `gin`, `tequila`, `brandy`, `liqueurs`, `cider`, `ready-to-drink`, `other`) with `parent_category_slug`.                                                                                             |
-| `beverage_brands`        | Normalized manufacturers/brands with unique names/slugs and optional country/website.                                                                                                                                                                                                     |
-| `beverage_data_sources`  | Provenance registry capturing source type, license name/URL, attribution text, `terms_reviewed`, and `permitted_for_production`.                                                                                                                                                          |
-| `beverages`              | Individual products/variants with `NUMERIC(5,2)` ABV, `NUMERIC(10,2)` serving volume, explicit field availability statuses (`unknown`, `not_supplied_by_manufacturer`, `awaiting_verification`, `verified`), `publication_status`, `verification_status`, and GIN full-text search index. |
-| `beverage_verifications` | Audit history of product verification decisions and evidence references.                                                                                                                                                                                                                  |
-| `beverage_nutrition`     | Verified or explicitly marked product nutrition facts (`total_calories_kcal`, macros), strictly separated from alcohol-derived calorie estimates.                                                                                                                                         |
-| `beverage_submissions`   | Moderated user correction/addition submissions (`pending_review` / `approved` / `rejected`), isolated per submitter and never treated as published official data directly.                                                                                                                |
-
-### Future Consumption Domain (Scheduled for Phases 4–5)
-
-- `drinking_sessions`, `consumption_entries`, `user_custom_beverages`, `daily_summaries`, `notification_preferences`.
+| Table / View                 | Purpose                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `consumption_sessions`       | Drinking occasion records (`id`, `user_id`, `title`, `started_at`, `ended_at`, `status`, `client_revision`, unique `(id, user_id)` for child FK ownership enforcement).                                                                                                                                                                                                          |
+| `consumption_entries`        | Individual consumption entries with `beverage_id` (nullable), immutable beverage/brand/category/ABV/source/verification snapshots, `volume_ml`, trigger-computed `NUMERIC` `ethanol_grams` & `alcohol_calories`, `calculation_version`, `consumed_at`, `notes`, `client_idempotency_key` (`UNIQUE (user_id, client_idempotency_key)`), and composite FK `(session_id, user_id)`. |
+| `consumption_session_totals` | `security_invoker = true` SQL view computing live per-session totals under caller RLS.                                                                                                                                                                                                                                                                                           |

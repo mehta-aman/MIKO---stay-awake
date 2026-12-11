@@ -10,45 +10,27 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
   - Phase 0: Expo + TypeScript foundation (`e63a829`)
   - Phase 1: Brand design system & reusable components (`9c50659`)
   - Phase 2: Supabase authentication, SecureStore session handling, configurable jurisdiction eligibility, onboarding flow, and protected access gates (`4b9fc24`)
-  - Phase 3: Supabase PostgreSQL migrations + RLS policies, decimal-safe alcohol calculation engine, beverage catalogue provider layer, Explore & Beverage Detail screens
-- **Approved Assets Pending:** Individual transparent MIKO logo/wordmark and 9 meerkat expression files in `assets/brand/` (see [assets/brand/ASSET_SPECIFICATIONS.md](./assets/brand/ASSET_SPECIFICATIONS.md)).
-
-## Technology Stack
-
-- **Mobile Framework:** Expo (`~58.1.2`), React Native (`0.88.2`), React (`19.3.0`), TypeScript (`~6.0.3`), Node.js `v24.24.0` LTS
-- **Navigation:** Expo Router (`~58.0.35`) with `miko://` deep linking
-- **Typography & UI:** `@expo-google-fonts/fredoka`, `@expo-google-fonts/nunito-sans`, `expo-font`, `expo-splash-screen`, `@expo/vector-icons`
-- **State & Validation:** TanStack Query (`^5.108.7`), Zustand (`^5.1.0`), Zod (`^4.6.7`)
-- **Backend & Local Storage:** Supabase (`@supabase/supabase-js`), PostgreSQL + RLS (`supabase/migrations/`), `expo-secure-store`, `expo-sqlite`
-- **Testing & Quality:** Jest (`^30.5.2`), `jest-expo`, React Native Testing Library (`^14.1.1`), ESLint, Prettier
+  - Phase 3: Supabase PostgreSQL migrations + RLS policies, decimal-safe alcohol calculation engine, beverage catalogue provider layer, Explore & Beverage Detail screens (`16019e3`)
+  - Phase 4: Authoritative eligibility RPC, consumption sessions & entries migrations + RLS, SQLite offline drafts & idempotent sync queue, Start Session, Add Beverage, Session Overview, Session History, and Entry Details screens
+- **Approved Assets Pending:** Individual transparent MIKO logo/wordmark and 9 meerkat expression files in `assets/brand/`.
 
 ## Supabase Setup Requirements
 
-1. Copy `.env.example` to `.env` and populate your Supabase project's public client values:
-   - `EXPO_PUBLIC_SUPABASE_URL`
-   - `EXPO_PUBLIC_SUPABASE_ANON_KEY`
-   - Never add `SUPABASE_SERVICE_ROLE_KEY` to `.env` or client code.
-2. Apply migrations in `supabase/migrations/` (`0001`, `0002`, `0003`) to your Supabase PostgreSQL instance and run live RLS verification tests against real authenticated vs ineligible user roles.
-3. In your Supabase Dashboard (**Authentication → URL Configuration**), register `miko://auth/callback` and `miko://auth/reset-password`.
-4. When `.env` credentials are absent in non-production environments, Auth screens show an explicit configuration notice (never faking sessions) and Explore clearly labels any development fixtures.
+1. Copy `.env.example` to `.env` and populate `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (never service-role keys).
+2. Apply migrations in `supabase/migrations/` (`0001` through `0005`) to PostgreSQL.
+3. Have legal counsel review `jurisdiction_policy_versions` (`2026.02-in-draft`) and publish an `approved` policy version before enabling production eligibility.
+4. Register `miko://auth/callback` and `miko://auth/reset-password` in Supabase Auth URL configuration.
 
 ## Getting Started
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Run quality checks:
-   ```bash
-   npm run typecheck
-   npm run lint
-   npm run format:check
-   npm test
-   ```
-3. Verify iOS bundle compilation:
-   ```bash
-   npx expo export --platform ios
-   ```
+```bash
+npm install
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+npx expo start --web --port 8082
+```
 
 ## Documentation Index
 
