@@ -1,6 +1,6 @@
 # MIKO — Alcohol Calculation Specification
 
-> **Status:** Specification locked in Phase 0; pure implementation and comprehensive unit tests scheduled for Phase 4 (`src/domain/calculations/`).
+> **Status:** Implemented and unit-tested in Phase 3 across TypeScript (`src/domain/calculations/alcoholCalculator.ts`, `CALCULATION_VERSION = '1.0.0'`) and PostgreSQL `NUMERIC` functions (`202612110002_beverage_catalogue.sql`).
 
 ## Core Formulas
 
@@ -13,14 +13,16 @@
    alcohol_calories = ethanol_grams * 7
    ```
 
-## Calculation Rules
+## Implementation Details
 
-- Use decimal-safe arithmetic where practical; **never round intermediate calculations**.
-- Round values **only at presentation time**.
-- Validate `volume_ml >= 0` (non-negative; reject invalid/NaN/infinite inputs).
-- Validate `0 <= abv_percentage <= 100`.
-- Require valid ABV before performing any calculation.
-- Clearly distinguish **estimated** alcohol-derived calories from **verified** total product nutrition.
-- Never assume all products in a category share identical ABV.
-- Store `volume_ml` and `abv_percentage` snapshots alongside `calculation_version` on every consumption entry.
-- **Strict prohibition:** Never calculate or display safe drinking quantities, liver-safe limits, sobriety estimates, blood alcohol concentration fitness to drive, or medical diagnoses.
+- **Decimal-Safe Arithmetic:**
+  - **TypeScript (`src/domain/calculations/alcoholCalculator.ts`):** Uses exact base-10 `BigInt` scaled integer arithmetic (`volume * abv * 789 / 100000` and `* 7`) to avoid IEEE-754 binary floating-point drift (e.g., `330 * (5 / 100) * 0.789` produces exact `'13.0185'` and `'91.1295'`).
+  - **PostgreSQL (`calculate_ethanol_grams`, `calculate_alcohol_calories`):** Uses exact `NUMERIC` arithmetic (`IMMUTABLE STRICT`) rejecting negative volumes or out-of-range ABV.
+- **No Premature Rounding:** Intermediate values retain full decimal precision; `roundDecimalForPresentation()` applies decimal-safe half-up rounding strictly at presentation time (`formatEthanolGrams`, `formatAlcoholCalories`).
+- **Validation Rules:**
+  - Rejects `null`/`undefined`/empty ABV (`missing_abv`) or volume (`missing_volume`).
+  - Rejects negative, `NaN`, or infinite inputs (`invalid_volume`, `invalid_abv`).
+  - Requires `0 <= abv_percentage <= 100` and `volume_ml >= 0`.
+  - Allows `0` volume or `0%` ABV cleanly returning `0`.
+- **Estimated vs. Verified Distinction:** Alcohol-derived calories are always labeled `calorieBasis: 'estimated_alcohol_derived'` and displayed separately from verified total beverage nutrition (`beverage_nutrition`).
+- **Strict Prohibition:** Never computes or displays safe drinking quantities, liver-safe limits, sobriety estimates, blood alcohol concentration fitness to drive, or medical diagnoses.

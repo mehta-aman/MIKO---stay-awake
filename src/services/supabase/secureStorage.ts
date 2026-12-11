@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 /**
  * Maximum chunk size safely below expo-secure-store's 2048-byte entry limit on iOS/Android.
@@ -19,6 +20,35 @@ export interface SupabaseStorageAdapter {
   removeItem(key: string): Promise<void>;
 }
 
+const memoryFallbackStore = new Map<string, string>();
+
+const webFallbackBackend: SecureStorageBackend = {
+  async getItemAsync(key: string) {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage.getItem(`miko_web_preview_${key}`);
+    }
+    return memoryFallbackStore.get(key) ?? null;
+  },
+  async setItemAsync(key: string, value: string) {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(`miko_web_preview_${key}`, value);
+      return;
+    }
+    memoryFallbackStore.set(key, value);
+  },
+  async deleteItemAsync(key: string) {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(`miko_web_preview_${key}`);
+      return;
+    }
+    memoryFallbackStore.delete(key);
+  },
+};
+
+function getDefaultBackend(): SecureStorageBackend {
+  return Platform.OS === 'web' ? webFallbackBackend : SecureStore;
+}
+
 /**
  * Sanitize storage keys to comply with SecureStore allowed characters ([A-Za-z0-9._-]).
  */
@@ -28,10 +58,10 @@ function sanitizeKey(rawKey: string): string {
 
 /**
  * Creates a chunk-aware SecureStore adapter compatible with @supabase/supabase-js.
- * Splits oversized session payloads across encrypted chunks and cleans up stale chunks.
+ * Native mobile builds always use encrypted expo-secure-store; web dev preview falls back safely.
  */
 export function createSecureStoreAdapter(
-  backend: SecureStorageBackend = SecureStore,
+  backend: SecureStorageBackend = getDefaultBackend(),
 ): SupabaseStorageAdapter {
   async function clearChunks(baseKey: string, count: number): Promise<void> {
     const deletions: Promise<void>[] = [];

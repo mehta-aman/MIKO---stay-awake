@@ -1,21 +1,31 @@
 # MIKO — Data Sources & Product Integrity
 
-> **Status:** Provider abstraction architecture defined; source licensing review and ingestion adapters scheduled for Phase 3 (`src/services/catalogProvider/`).
+> **Status:** Provider abstraction (`src/services/catalogProvider/`), provenance tables (`beverage_data_sources`, `beverage_verifications`), and Open Food Facts staging adapter implemented in Phase 3. No unreviewed external datasets have been imported for production.
 
-## Verification Statuses
+## Verification & Publication Rules
 
-Every imported or submitted beverage record must carry explicit source attribution and one of the following statuses:
+- **Verification Statuses:** `verified`, `manufacturer_supplied`, `community_submitted`, `unverified`, `archived`.
+- **Publication Statuses:** `draft`, `published`, `rejected`, `archived`.
+- **Public Catalogue Gate:** Both PostgreSQL RLS (`202612110003_rls_policies.sql`) and application filters (`isPubliclySearchableBeverage`) enforce `publication_status = 'published'` AND `verification_status IN ('verified', 'manufacturer_supplied')`. Draft, rejected, community-submitted, unverified, and archived records never appear in public catalogue queries.
 
-- `verified`
-- `manufacturer_supplied`
-- `community_submitted`
-- `unverified`
-- `archived`
+## Field-Level Availability Distinctions
 
-## Integrity Principles
+Every beverage record explicitly distinguishes field provenance using `FieldAvailabilityStatus`:
 
-1. **Never fabricate** missing ABV, ingredients, serving sizes, or nutrition values.
-2. **Investigate licensing and terms** of any external product database before import.
-3. **Provider abstraction:** Isolate external product data providers behind a TypeScript interface so sources can be swapped or combined without rewriting application features.
-4. **User submissions:** Allow users to submit missing products or create personal custom beverages (`user_custom_beverages`), without automatically marking user submissions as `verified`.
-5. **Clear UI labeling:** Always distinguish verified information, estimated values, and missing information.
+- `verified` — confirmed from a reviewed, reliable source.
+- `awaiting_verification` — imported or submitted into staging, not yet verified.
+- `not_supplied_by_manufacturer` — manufacturer does not provide the field (e.g., nutrition facts or full ingredients).
+- `unknown` — no reliable source exists; left explicitly `null` / unknown rather than fabricated.
+
+## Candidate Data-Source Architecture
+
+| Source Type                           | `source_type`               | Governance & Licensing Requirements                                                                                                                                                                                                                     |
+| ------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Official manufacturer labels / sheets | `official_manufacturer`     | Retain product label/sheet reference, retrieval date, and market country.                                                                                                                                                                               |
+| Open Food Facts                       | `open_food_facts`           | Subject to Open Database License (**ODbL v1.0**) attribution and terms review (`terms_reviewed = true`, `permitted_for_production = true`) before production use. `mapOpenFoodFactsToStagingDraft()` stages imports strictly as `draft` / `unverified`. |
+| Manually verified entries             | `manual_verified`           | Requires documented evidence reference in `beverage_verifications`.                                                                                                                                                                                     |
+| Moderated user corrections            | `user_submission_moderated` | Submitted to `beverage_submissions` (`moderation_status = 'pending_review'`); never treated as official published data without server moderation.                                                                                                       |
+
+## Development Fixtures
+
+When remote Supabase credentials are not configured in non-production environments, `resolveCatalogProvider()` falls back to `createDevFixtureCatalogProvider()`, which marks every record `isDevelopmentFixture: true` and renders an explicit UI banner in Explore and Detail screens. Development fixtures are never permitted when `EXPO_PUBLIC_APP_ENV=production`.

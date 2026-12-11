@@ -9,7 +9,8 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
 - **Completed:**
   - Phase 0: Expo + TypeScript foundation (`e63a829`)
   - Phase 1: Brand design system & reusable components (`9c50659`)
-  - Phase 2: Supabase authentication, SecureStore session handling, configurable jurisdiction eligibility, onboarding flow, and protected access gates
+  - Phase 2: Supabase authentication, SecureStore session handling, configurable jurisdiction eligibility, onboarding flow, and protected access gates (`4b9fc24`)
+  - Phase 3: Supabase PostgreSQL migrations + RLS policies, decimal-safe alcohol calculation engine, beverage catalogue provider layer, Explore & Beverage Detail screens
 - **Approved Assets Pending:** Individual transparent MIKO logo/wordmark and 9 meerkat expression files in `assets/brand/` (see [assets/brand/ASSET_SPECIFICATIONS.md](./assets/brand/ASSET_SPECIFICATIONS.md)).
 
 ## Technology Stack
@@ -18,7 +19,7 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
 - **Navigation:** Expo Router (`~58.0.35`) with `miko://` deep linking
 - **Typography & UI:** `@expo-google-fonts/fredoka`, `@expo-google-fonts/nunito-sans`, `expo-font`, `expo-splash-screen`, `@expo/vector-icons`
 - **State & Validation:** TanStack Query (`^5.108.7`), Zustand (`^5.1.0`), Zod (`^4.6.7`)
-- **Backend & Local Storage:** Supabase (`@supabase/supabase-js`), `expo-secure-store`, `expo-sqlite`
+- **Backend & Local Storage:** Supabase (`@supabase/supabase-js`), PostgreSQL + RLS (`supabase/migrations/`), `expo-secure-store`, `expo-sqlite`
 - **Testing & Quality:** Jest (`^30.5.2`), `jest-expo`, React Native Testing Library (`^14.1.1`), ESLint, Prettier
 
 ## Supabase Setup Requirements
@@ -27,11 +28,9 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
    - `EXPO_PUBLIC_SUPABASE_URL`
    - `EXPO_PUBLIC_SUPABASE_ANON_KEY`
    - Never add `SUPABASE_SERVICE_ROLE_KEY` to `.env` or client code.
-2. In your Supabase Dashboard (**Authentication → URL Configuration**), register MIKO's redirect URLs:
-   - `miko://auth/callback` (email verification)
-   - `miko://auth/reset-password` (password recovery)
-3. Enable email confirmation in Supabase Auth settings when requiring verified emails.
-4. When `.env` credentials are absent, MIKO renders a clear configuration notice on Auth screens and never simulates or fakes user sessions.
+2. Apply migrations in `supabase/migrations/` (`0001`, `0002`, `0003`) to your Supabase PostgreSQL instance and run live RLS verification tests against real authenticated vs ineligible user roles.
+3. In your Supabase Dashboard (**Authentication → URL Configuration**), register `miko://auth/callback` and `miko://auth/reset-password`.
+4. When `.env` credentials are absent in non-production environments, Auth screens show an explicit configuration notice (never faking sessions) and Explore clearly labels any development fixtures.
 
 ## Getting Started
 
@@ -46,9 +45,9 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
    npm run format:check
    npm test
    ```
-3. Start the Expo development server:
+3. Verify iOS bundle compilation:
    ```bash
-   npx expo start
+   npx expo export --platform ios
    ```
 
 ## Documentation Index

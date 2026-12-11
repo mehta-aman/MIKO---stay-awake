@@ -1,34 +1,38 @@
 # MIKO — Database Schema Specification
 
-> **Status:** Planned for Phase 3 (`supabase/migrations/`). No migrations or remote connections are required or applied in Phase 0.
+> **Status:** Phase 3 SQL migrations authored under `supabase/migrations/`. Static structural checks passed; live PostgreSQL/Supabase execution and runtime RLS tests remain pending until a Supabase instance is connected.
 
-## Design Rules
+## Migrations
 
-- UUID primary keys (`uuid`) across entities.
-- Logical separation between public product catalogue tables and private user consumption records.
-- Strict PostgreSQL Row Level Security (RLS) on all private user tables (`auth.uid() = user_id`).
-- Optimistic concurrency / revision timestamps and version metadata to support **explicit conflict detection** on simultaneous edits to consumption records.
-- Consumption entries persist volume and ABV snapshots alongside calculation version metadata so historical records remain immutable if catalogue entries change.
-- Important record changes are preserved in `data_change_logs`.
+1. [202612110001_user_account_and_eligibility.sql](./supabase/migrations/202612110001_user_account_and_eligibility.sql) — User accounts, preferences, versioned jurisdiction policies, eligibility checks, immutable consent ledger, and audit log.
+2. [202612110002_beverage_catalogue.sql](./supabase/migrations/202612110002_beverage_catalogue.sql) — Beverage categories, brands, data sources, products, verifications, nutrition, user correction submissions, search indexes, and PostgreSQL `NUMERIC` alcohol calculation helpers.
+3. [202612110003_rls_policies.sql](./supabase/migrations/202612110003_rls_policies.sql) — Enables Row Level Security on all 13 tables, revokes unsafe default privileges, defines `public.is_eligible_authenticated_user()`, and applies least-privilege access policies.
 
-## Planned Entities
+## Tables & Purpose
 
-### Public Product Catalogue Domain
+### User & Account Domain (Strictly Private, Owner-Only RLS)
 
-- `beverage_categories` — Beer, Wine, Whisky, Vodka, Rum, Gin, Tequila, Brandy, Liqueurs, Ready-to-drink, Other.
-- `beverage_brands` — Brand metadata and attribution.
-- `beverage_sources` — Source provenance, licensing metadata, and attribution URLs.
-- `beverages` — Catalogue products linked to category, brand, source, and verification status (`verified`, `manufacturer_supplied`, `community_submitted`, `unverified`, `archived`).
-- `beverage_nutrition` — Verified or explicitly marked nutrition records linked to `beverages`.
+| Table                          | Purpose                                                                                                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `profiles`                     | Minimal user profile metadata (`id` FK to `auth.users`, optional `display_name`, `locale`).                                                                                                                              |
+| `user_preferences`             | Configurable user locale (`en-IN`), volume unit (`ml`/`fl_oz`), pure alcohol unit (`grams`/`oz`), concentration unit, and theme mode.                                                                                    |
+| `jurisdiction_policy_versions` | Versioned legal-age policy definitions (`policy_version`, `legal_review_status`, `policy_rules`). Read-only to authenticated users; writable only by `service_role`.                                                     |
+| `jurisdiction_eligibility`     | User DOB, country/state, `policy_version`, `eligibility_status`, and `is_eligible`. Direct writes by `anon`/`authenticated` are revoked so users cannot self-approve eligibility or alter policy versions.               |
+| `consent_records`              | Append-only historical ledger of `privacy_policy`, `awareness_reminders`, and `product_updates` consents with `policy_version` and `recorded_at`. Protected by `prevent_row_mutation()` trigger against updates/deletes. |
+| `data_change_logs`             | Immutable audit trail for account, eligibility, consent, and export lifecycle events.                                                                                                                                    |
 
-### Private User Domain (RLS Protected)
+### Beverage Catalogue Domain (Published & Verified Access for Eligible Users)
 
-- `profiles` — User profile metadata, configurable jurisdiction code, and legal-age eligibility confirmation status.
-- `user_preferences` — Locale (default `en-IN`), configurable measurement unit preferences (`ml`/`fl_oz`, `grams`/`oz`, `abv_percentage`), theme preference.
-- `user_consents` — Timestamped privacy and policy consent records.
-- `notification_preferences` — User-configured reminder and awareness notification settings.
-- `user_custom_beverages` — Private custom beverages created by the user.
-- `drinking_sessions` — Occasions grouping individual consumption entries.
-- `consumption_entries` — Individual drink logs with volume (ml), ABV snapshot, ethanol grams, estimated alcohol calories, calculation version, revision metadata for conflict detection, and sync idempotency keys.
-- `daily_summaries` — Aggregated daily totals (pure alcohol grams, drink count, occasion count).
-- `data_change_logs` — Preserved audit trail for record creations, edits, conflict resolutions, deletions, exports, and account lifecycle events.
+| Table                    | Purpose                                                                                                                                                                                                                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `beverage_categories`    | Normalized beverage categories (`beer`, `wine`, `spirits`, `whisky`, `vodka`, `rum`, `gin`, `tequila`, `brandy`, `liqueurs`, `cider`, `ready-to-drink`, `other`) with `parent_category_slug`.                                                                                             |
+| `beverage_brands`        | Normalized manufacturers/brands with unique names/slugs and optional country/website.                                                                                                                                                                                                     |
+| `beverage_data_sources`  | Provenance registry capturing source type, license name/URL, attribution text, `terms_reviewed`, and `permitted_for_production`.                                                                                                                                                          |
+| `beverages`              | Individual products/variants with `NUMERIC(5,2)` ABV, `NUMERIC(10,2)` serving volume, explicit field availability statuses (`unknown`, `not_supplied_by_manufacturer`, `awaiting_verification`, `verified`), `publication_status`, `verification_status`, and GIN full-text search index. |
+| `beverage_verifications` | Audit history of product verification decisions and evidence references.                                                                                                                                                                                                                  |
+| `beverage_nutrition`     | Verified or explicitly marked product nutrition facts (`total_calories_kcal`, macros), strictly separated from alcohol-derived calorie estimates.                                                                                                                                         |
+| `beverage_submissions`   | Moderated user correction/addition submissions (`pending_review` / `approved` / `rejected`), isolated per submitter and never treated as published official data directly.                                                                                                                |
+
+### Future Consumption Domain (Scheduled for Phases 4–5)
+
+- `drinking_sessions`, `consumption_entries`, `user_custom_beverages`, `daily_summaries`, `notification_preferences`.

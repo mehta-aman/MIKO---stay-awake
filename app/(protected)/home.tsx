@@ -71,12 +71,18 @@ export default function ProtectedHomeShellScreen() {
       </MikoCard>
 
       <View style={styles.actions}>
+        <PrimaryButton
+          label="Explore Beverage Catalogue"
+          onPress={() => router.push('/(protected)/explore' as never)}
+          fullWidth
+          testID="protected-explore-button"
+        />
         <SecondaryButton
           label="Open Design System Showcase"
           onPress={() => router.push('/design-system' as never)}
           fullWidth
         />
-        <PrimaryButton
+        <SecondaryButton
           label="Sign out"
           onPress={() => setConfirmSignOutVisible(true)}
           fullWidth

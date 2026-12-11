@@ -6,29 +6,25 @@
    - Expo Router file-based routing under `app/` with `miko://` deep linking:
      - `app/index.tsx`: Splash & gate dispatcher.
      - `app/(auth)/`: `sign-in`, `sign-up`, `verify-email`, `forgot-password`, `reset-password`.
-     - `app/onboarding/`: `index` (welcome), `slides` (3 intro slides), `eligibility` (DOB + country + state), `preferences` (locale/units/theme), `consent` (privacy disclosure + separate optional toggles).
-     - `app/(protected)/`: Access-gated shell (`_layout.tsx` enforces `evaluateAccessGate`; `home.tsx` provides Phase 2 verified session & sign-out shell).
-     - `app/design-system.tsx`: Development component showcase route.
-   - Root layout (`app/_layout.tsx`) holds splash until `useMikoFonts()` finishes loading `Fredoka` and `Nunito Sans`, bootstraps Supabase session & SQLite onboarding state, subscribes to `Linking` `miko://` URLs, and wraps providers (`SafeAreaProvider`, `QueryClientProvider`, `MikoThemeProvider`).
+     - `app/onboarding/`: `index`, `slides`, `eligibility`, `preferences`, `consent`.
+     - `app/(protected)/`: Access-gated routes (`_layout.tsx`, `home.tsx`, `explore.tsx`, `beverage/[id].tsx`).
+     - `app/design-system.tsx`: Development component showcase.
+   - Root layout (`app/_layout.tsx`) gates UI on `useMikoFonts()`, bootstraps SecureStore auth & SQLite onboarding state, and handles `miko://` deep links.
 2. **Configuration (`src/config/`):**
-   - `env.ts`: Client-safe `EXPO_PUBLIC_*` variable reader (never bundles service-role keys).
-   - `defaults.ts`: Configurable default locale (`en-IN`), default units (`ml`, `grams`, `abv_percentage`), configurable jurisdiction legal-age flags, and `explicit_detection` conflict policy.
-3. **Domain & Validation (`src/domain/`):**
-   - `jurisdiction/`: Versioned policy registry (`policies.ts`) and pure `resolveJurisdictionEligibility` / `calculateAgeYears` resolver (`resolver.ts`).
+   - `env.ts`: Client-safe `EXPO_PUBLIC_*` variable reader validating URL format and ignoring placeholder values.
+   - `defaults.ts`: Configurable locale (`en-IN`), units (`ml`, `grams`, `abv_percentage`), jurisdiction rules, and `explicit_detection` sync policy.
+3. **Domain & Calculations (`src/domain/`):**
+   - `calculations/`: Pure, versioned (`1.0.0`), decimal-safe `BigInt` scaled alcohol & alcohol-derived calorie calculator (`alcoholCalculator.ts`).
+   - `jurisdiction/`: Versioned policy registry (`policies.ts`) and pure `resolveJurisdictionEligibility` (`resolver.ts`).
    - `routing/`: Pure `evaluateAccessGate` access-control evaluator (`accessGate.ts`).
-   - `validation/`: Zod schemas for email, password, sign-in, sign-up, forgot-password, and reset-password (`auth.ts`).
-   - `models/`: Typed onboarding progress, preference, and consent structures (`onboarding.ts`).
-   - `calculations/`: Pure, versioned, decimal-safe alcohol and calorie engine (Phase 4).
+   - `validation/`: Zod auth schemas (`auth.ts`).
+   - `models/`: Typed `onboarding.ts` and `catalogue.ts` entities.
 4. **Services & Providers (`src/services/`):**
-   - `supabase/`:
-     - `secureStorage.ts`: Chunk-aware `expo-secure-store` storage adapter.
-     - `client.ts`: Public-key Supabase client factory (returns `null` safely when `.env` is unconfigured).
-     - `authService.ts`: Sign up, sign in, resend verification, password recovery, password update, sign out, session restore, and auth change subscription.
-     - `deepLinks.ts`: Parses and exchanges `miko://auth/callback` and `miko://auth/reset-password` URLs.
-   - `catalogProvider/`: Beverage data-source abstraction (Phase 3).
-5. **Local Persistence & State (`src/storage/`, `src/state/`):**
-   - `onboardingStorage.ts`: Scoped SQLite (`expo-sqlite`) persistence of onboarding step, slide index, eligibility result, preferences, and timestamped consent records.
-   - `useAppSessionStore.ts`: Zustand store coordinating auth state, deep-link recovery mode, and onboarding persistence.
-   - TanStack Query for remote server state.
+   - `supabase/`: Chunked `expo-secure-store` adapter (`secureStorage.ts`), `client.ts`, `authService.ts`, `deepLinks.ts`.
+   - `catalogProvider/`: Provider abstraction (`types.ts`), live Supabase PostgreSQL provider (`supabaseCatalogProvider.ts`), isolated development fixture provider (`devFixtureCatalogProvider.ts`), Open Food Facts ODbL staging mapper (`openFoodFactsAdapter.ts`), and `resolveCatalogProvider` (`index.ts`).
+5. **Hooks, Local Persistence & State (`src/hooks/`, `src/storage/`, `src/state/`):**
+   - `useBeverageCatalogue.ts`: TanStack Query hooks for categories, brands, paginated search, and product detail.
+   - `onboardingStorage.ts`: Scoped SQLite (`expo-sqlite`) onboarding progress persistence.
+   - `useAppSessionStore.ts`: Zustand session & onboarding store.
 6. **Backend (`supabase/migrations/`):**
-   - PostgreSQL schema migrations, audit trails (`data_change_logs`), and Row Level Security policies (Phase 3).
+   - Version-controlled PostgreSQL migrations (`0001`–`0003`) defining tables, constraints, indexes, immutable triggers, `NUMERIC` calculation helpers, and RLS policies.

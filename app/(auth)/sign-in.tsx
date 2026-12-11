@@ -146,6 +146,12 @@ export default function SignInScreen() {
             onPress={() => router.push('/onboarding' as never)}
             fullWidth
           />
+          {__DEV__ ? (
+            <TertiaryButton
+              label="View Development Progress & Screen Hub"
+              onPress={() => router.push('/progress' as never)}
+            />
+          ) : null}
         </View>
       </MikoCard>
     </ScreenContainer>

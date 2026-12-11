@@ -17,7 +17,7 @@ export function getPublicEnvConfig(): PublicEnvConfig {
   const rawEnv = process.env.EXPO_PUBLIC_APP_ENV ?? 'development';
   const appEnv = VALID_APP_ENVS.has(rawEnv) ? (rawEnv as PublicEnvConfig['appEnv']) : 'development';
 
-  const supabaseUrl = normalizeEnvValue(process.env.EXPO_PUBLIC_SUPABASE_URL);
+  const supabaseUrl = normalizeSupabaseUrl(process.env.EXPO_PUBLIC_SUPABASE_URL);
   const supabaseAnonKey = normalizeEnvValue(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
 
   return {
@@ -35,10 +35,23 @@ function normalizeEnvValue(value: string | undefined): string | null {
   const trimmed = value.trim();
   if (
     trimmed.length === 0 ||
+    trimmed === 'undefined' ||
+    trimmed === 'null' ||
     trimmed.includes('your-project-ref') ||
     trimmed.includes('your-supabase-anon-key')
   ) {
     return null;
   }
   return trimmed;
+}
+
+function normalizeSupabaseUrl(value: string | undefined): string | null {
+  const normalized = normalizeEnvValue(value);
+  if (!normalized) {
+    return null;
+  }
+  if (!/^https?:\/\/.+/i.test(normalized)) {
+    return null;
+  }
+  return normalized;
 }

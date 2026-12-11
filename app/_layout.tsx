@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAppSessionStore } from '@/state/useAppSessionStore';
@@ -46,15 +47,31 @@ function RootNavigator() {
     }
   }, [isPasswordRecoveryMode, router]);
 
+  const stackNode = (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.colors.background },
+      }}
+    />
+  );
+
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.colors.background },
-        }}
-      />
+      {Platform.OS === 'web' ? (
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: theme.colors.background,
+            alignItems: 'center',
+          }}
+        >
+          <View style={{ flex: 1, width: '100%', maxWidth: 640 }}>{stackNode}</View>
+        </View>
+      ) : (
+        stackNode
+      )}
     </>
   );
 }
