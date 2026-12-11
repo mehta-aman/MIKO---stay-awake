@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Phase 5 — Personal Dashboard & Insights
+
+- Committed Phase 4 (`feat: implement consumption logging and personal tracking - phase 4`, `7d90ea2`).
+- Authored `supabase/migrations/202612110006_dashboard_insights_rpc.sql` adding `get_bounded_consumption_sessions`, `get_bounded_consumption_entries`, and `get_period_consumption_summary` (`SECURITY INVOKER` under caller RLS).
+- Implemented `src/domain/models/insights.ts`, `src/domain/insights/dateRanges.ts` (DST/IST-safe timezone boundary calculation via `Intl.DateTimeFormat`), `src/domain/insights/aggregator.ts` (deduplication, missing-ABV exclusion reporting, zero-baseline comparison handling), and exported `sumExactDecimals` in `src/domain/calculations/sessionTotals.ts`.
+- Implemented `src/storage/sync/syncMetadata.ts`, updated `consumptionSyncEngine.ts` and `useConsumption.ts` cache invalidation, and built `src/services/insights/insightsRepository.ts` + `src/hooks/useInsights.ts`.
+- Built `src/components/insights/MikoBarChart.tsx`, `SyncStatusCard.tsx`, and `ProtectedBottomNav.tsx`; rebuilt `app/(protected)/home.tsx` and built `app/(protected)/insights.tsx`, integrating bottom navigation across protected tabs.
+- Added Phase 5 test suite (`__tests__/phase5-dashboard-insights.test.tsx`) and updated documentation.
+
 ### Phase 4 — Consumption Logging & Personal Tracking
 
 - Committed Phase 3 (`feat: implement database and beverage catalogue - phase 3`, `16019e3`).

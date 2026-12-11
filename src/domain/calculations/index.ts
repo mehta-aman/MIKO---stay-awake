@@ -1,4 +1,8 @@
-export { calculateSessionTotals, computeConsumptionEntryMetrics } from './sessionTotals';
+export {
+  calculateSessionTotals,
+  computeConsumptionEntryMetrics,
+  sumExactDecimals,
+} from './sessionTotals';
 export {
   ALCOHOL_CALCULATION_VERSION,
   calculateAlcoholMetrics,

@@ -405,7 +405,7 @@ describe('Phase 3 Database Schema, Calculations & Beverage Catalogue', () => {
       );
 
       expect(screen.getByTestId('project-progress-hub')).toBeTruthy();
-      expect(screen.getByText('Phases 0–4 Done')).toBeTruthy();
+      expect(screen.getByText('Phases 0–5 Done')).toBeTruthy();
       expect(screen.getByText('Design System Showcase (All 25 Components)')).toBeTruthy();
     });
   });

@@ -23,7 +23,7 @@ function parseExactDecimal(input: string | number): ScaledValue {
   };
 }
 
-function sumExactDecimals(values: readonly (string | number)[]): string {
+export function sumExactDecimals(values: readonly (string | number)[]): string {
   if (values.length === 0) {
     return '0';
   }

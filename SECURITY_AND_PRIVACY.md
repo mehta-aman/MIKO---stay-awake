@@ -12,7 +12,8 @@
    - Composite foreign key `FOREIGN KEY (session_id, user_id) REFERENCES consumption_sessions (id, user_id)` + RLS `WITH CHECK` prevents attaching entries to another user's session.
    - `consumption_session_totals` uses `WITH (security_invoker = true)` so caller RLS is preserved.
    - Local SQLite consumption storage (`consumptionStorage.ts`) scopes every query strictly by `user_id` so sign-out/account switching never exposes prior user records.
+   - Phase 5 bounded insights RPCs (`202612110006_dashboard_insights_rpc.sql`) use `SECURITY INVOKER` and enforce `auth.uid() = user_id AND public.is_eligible_authenticated_user()`.
 5. **Catalogue & Consent Protection (`202612110003_rls_policies.sql`):**
    - Users cannot publish/modify official catalogue tables or source/verification metadata.
    - `consent_records` and `data_change_logs` are append-only (`prevent_row_mutation()`).
-6. **Verification Scope:** All Phase 3–4 migrations and RLS rules have been verified structurally via unit/static tests; live execution against a PostgreSQL/Supabase instance with distinct user JWTs remains required prior to production launch.
+6. **Verification Scope:** All Phase 3–5 migrations and RLS rules have been verified structurally via unit/static tests; live execution against a PostgreSQL/Supabase instance with distinct user JWTs remains required prior to production launch.

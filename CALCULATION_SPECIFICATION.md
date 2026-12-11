@@ -25,4 +25,9 @@
   - Requires `0 <= abv_percentage <= 100` and `volume_ml >= 0`.
   - Allows `0` volume or `0%` ABV cleanly returning `0`.
 - **Estimated vs. Verified Distinction:** Alcohol-derived calories are always labeled `calorieBasis: 'estimated_alcohol_derived'` and displayed separately from verified total beverage nutrition (`beverage_nutrition`).
+- **Aggregation & Missing-ABV Exclusions (`src/domain/insights/aggregator.ts`):**
+  - Reuses `calculateSessionTotals()` and `sumExactDecimals()` (`BigInt` decimal addition) without introducing any secondary floating-point formula.
+  - Entries missing ABV (`abvPercentage === null` or outside `0..100`) are included in recorded session/entry counts and recorded beverage volume (`ml`), but strictly **excluded** from `totalEthanolGrams` and `totalAlcoholCalories` — never treated as `0%` ABV.
+  - Dashboard and Insights banners display `excludedMissingAbv.excludedCount` and its explanation transparently whenever entries lack ABV.
+  - Period comparisons return `percentageDelta: null` with `baselineStatus: 'zero_baseline'` when the previous period baseline is zero (`0` sessions, `0 ml`, `0 g`), preventing divide-by-zero errors or misleading percentages.
 - **Strict Prohibition:** Never computes or displays safe drinking quantities, liver-safe limits, sobriety estimates, blood alcohol concentration fitness to drive, or medical diagnoses.

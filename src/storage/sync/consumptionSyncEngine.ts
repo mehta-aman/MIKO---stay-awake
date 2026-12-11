@@ -8,6 +8,7 @@ import {
   type ConsumptionStorage,
   type SyncQueueRow,
 } from '@/storage/consumptionStorage';
+import { recordLastSyncTimestamp } from './syncMetadata';
 
 export interface SyncRunResult {
   ok: boolean;
@@ -99,6 +100,7 @@ export async function syncPendingConsumptionQueue(
     };
   }
 
+  await recordLastSyncTimestamp(userId);
   return {
     ok: true,
     reason: 'synced',

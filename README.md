@@ -11,13 +11,14 @@ MIKO is a React Native mobile-first alcohol awareness and personal consumption t
   - Phase 1: Brand design system & reusable components (`9c50659`)
   - Phase 2: Supabase authentication, SecureStore session handling, configurable jurisdiction eligibility, onboarding flow, and protected access gates (`4b9fc24`)
   - Phase 3: Supabase PostgreSQL migrations + RLS policies, decimal-safe alcohol calculation engine, beverage catalogue provider layer, Explore & Beverage Detail screens (`16019e3`)
-  - Phase 4: Authoritative eligibility RPC, consumption sessions & entries migrations + RLS, SQLite offline drafts & idempotent sync queue, Start Session, Add Beverage, Session Overview, Session History, and Entry Details screens
+  - Phase 4: Authoritative eligibility RPC, consumption sessions & entries migrations + RLS, SQLite offline drafts & idempotent sync queue, Start Session, Add Beverage, Session Overview, Session History, and Entry Details screens (`7d90ea2`)
+  - Phase 5: Personalized Home dashboard, Insights trends (`7d`/`30d`/`90d`/`custom`), weekday & beverage preferences, zero-baseline period comparisons, accessible charts + tables, sync metadata & bounded RPCs
 - **Approved Assets Pending:** Individual transparent MIKO logo/wordmark and 9 meerkat expression files in `assets/brand/`.
 
 ## Supabase Setup Requirements
 
 1. Copy `.env.example` to `.env` and populate `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (never service-role keys).
-2. Apply migrations in `supabase/migrations/` (`0001` through `0005`) to PostgreSQL.
+2. Apply migrations in `supabase/migrations/` (`0001` through `0006`) to PostgreSQL.
 3. Have legal counsel review `jurisdiction_policy_versions` (`2026.02-in-draft`) and publish an `approved` policy version before enabling production eligibility.
 4. Register `miko://auth/callback` and `miko://auth/reset-password` in Supabase Auth URL configuration.
 

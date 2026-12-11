@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { insightsQueryKeys } from '@/hooks/useInsights';
 import type {
   ConsumptionEntryCreateInput,
   ConsumptionEntryUpdateInput,
@@ -62,6 +63,7 @@ export function useStartSession(userId: string | undefined) {
     onSuccess: () => {
       if (userId) {
         void queryClient.invalidateQueries({ queryKey: consumptionQueryKeys.sessions(userId) });
+        void queryClient.invalidateQueries({ queryKey: insightsQueryKeys.all });
       }
     },
   });
@@ -80,6 +82,7 @@ export function useCompleteSession(userId: string | undefined, sessionId: string
         void queryClient.invalidateQueries({
           queryKey: consumptionQueryKeys.sessionDetail(userId, sessionId),
         });
+        void queryClient.invalidateQueries({ queryKey: insightsQueryKeys.all });
       }
     },
   });
@@ -98,6 +101,7 @@ export function useAddEntryFromCatalogue(userId: string | undefined, sessionId: 
         void queryClient.invalidateQueries({
           queryKey: consumptionQueryKeys.sessionDetail(userId, sessionId),
         });
+        void queryClient.invalidateQueries({ queryKey: insightsQueryKeys.all });
       }
     },
   });
@@ -116,6 +120,7 @@ export function useAddCustomEntry(userId: string | undefined, sessionId: string)
         void queryClient.invalidateQueries({
           queryKey: consumptionQueryKeys.sessionDetail(userId, sessionId),
         });
+        void queryClient.invalidateQueries({ queryKey: insightsQueryKeys.all });
       }
     },
   });
@@ -155,6 +160,7 @@ export function useDeleteConsumptionEntry(userId: string | undefined, sessionId:
         void queryClient.invalidateQueries({
           queryKey: consumptionQueryKeys.sessionDetail(userId, sessionId),
         });
+        void queryClient.invalidateQueries({ queryKey: insightsQueryKeys.all });
       }
     },
   });
@@ -170,6 +176,7 @@ export function useSyncConsumptionQueue(userId: string | undefined) {
     onSuccess: () => {
       if (userId) {
         void queryClient.invalidateQueries({ queryKey: consumptionQueryKeys.all });
+        void queryClient.invalidateQueries({ queryKey: insightsQueryKeys.all });
       }
     },
   });
