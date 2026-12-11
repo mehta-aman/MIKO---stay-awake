@@ -119,6 +119,7 @@ export function SelectField<T extends string = string>({
             <FlatList
               data={options}
               keyExtractor={(item) => item.value}
+              initialNumToRender={Math.max(options.length, 20)}
               renderItem={({ item }) => {
                 const isSelected = item.value === value;
                 return (

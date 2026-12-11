@@ -7,7 +7,8 @@
 - **Purpose:** Personal alcohol awareness and consumption tracking application.
 - **Platforms:** Genuine React Native mobile application prioritizing iPhone usability while maintaining Android compatibility.
 - **Provisional Identifiers & Scheme:** `com.miko.stayaware` (iOS & Android), URL scheme `miko`.
-- **Default Locale & Units (Configurable):** `en-IN`; beverage volume in `ml`, pure alcohol in `grams`, concentration in `ABV percentage`.
+- **Initial Launch Market:** India (`en-IN` default locale; configurable for international expansion).
+- **Default Units (Configurable):** Beverage volume in `ml`, pure alcohol in `grams`, concentration in `ABV percentage`.
 
 ## Non-Negotiable Product Principles
 
@@ -26,11 +27,7 @@
 
 ## Key Domain Decisions
 
-- **Jurisdiction-specific age eligibility:** Kept configurable per region/sub-region (`src/config/defaults.ts` and Onboarding Phase 2); never assumes a single legal drinking age applies everywhere.
+- **Jurisdiction-specific age eligibility (`src/domain/jurisdiction/`):** Versioned, configurable country and state/territory policy registry (`DEFAULT_JURISDICTION_POLICY_REGISTRY`) stored separately from UI. Never assumes one universal drinking age for India; distinguishes `minimum_age`, `prohibited`, and `unsupported` rules; requires formal `legalReviewStatus: 'approved'` before production enforcement; never collects unnecessary identity documents.
+- **Authentication & Onboarding Gates (`src/domain/routing/accessGate.ts`):** Explicit state machine covering `loading`, `unauthenticated`, `password_recovery`, `email_unverified`, `onboarding_incomplete`, `eligibility_pending`, `eligibility_failed`, `consent_pending`, and `fully_onboarded`.
 - **Synchronization conflict handling:** Explicit conflict detection for simultaneous edits to consumption records; never silently overwrite conflicting user data.
 - **Audit trail:** Preserve `data_change_logs` for important record modifications, deletions, exports, and account lifecycle events.
-
-## Primary Navigation & Planned Screens
-
-- **Primary Bottom Destinations (Phase 1+):** Home, Explore, Log (prominent), Insights, Profile & Settings.
-- **Supporting Flows:** Splash, Onboarding (eligibility, region/units, privacy consent), Authentication, Product/Brand Details, Drinking Sessions.

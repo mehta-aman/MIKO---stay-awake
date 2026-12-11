@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import PhaseOneShowcaseRoute from '../app/index';
 import { APP_DEFAULTS, DEFAULT_APP_LOCALE, DEFAULT_MEASUREMENT_UNITS } from '@/config/defaults';
 import { getPublicEnvConfig } from '@/config/env';
+import { DesignSystemShowcase } from '@/showcase/DesignSystemShowcase';
 import { darkTheme, lightTheme, mikoPalette, MikoThemeProvider, typography } from '@/theme';
 import { BRAND_ASSET_SLOTS } from '@/theme/assets';
 
@@ -13,11 +13,11 @@ const TEST_INITIAL_METRICS = {
 };
 
 describe('Phase 0 Foundation', () => {
-  it('renders root app route inside SafeAreaProvider and MikoThemeProvider', async () => {
+  it('renders MIKO design foundation inside SafeAreaProvider and MikoThemeProvider', async () => {
     await render(
       <SafeAreaProvider initialMetrics={TEST_INITIAL_METRICS}>
         <MikoThemeProvider>
-          <PhaseOneShowcaseRoute />
+          <DesignSystemShowcase />
         </MikoThemeProvider>
       </SafeAreaProvider>,
     );
